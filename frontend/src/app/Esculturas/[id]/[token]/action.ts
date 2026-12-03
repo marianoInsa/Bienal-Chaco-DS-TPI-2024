@@ -1,7 +1,6 @@
 // acá va el fetch de las esculturas
 "use server";
 import { Escultura } from "@/types";
-import { redirect } from "next/navigation";
 import { getSessionUser, getAuthHeaders } from "@/lib/auth";
 
 export async function getUser() {
@@ -13,7 +12,6 @@ export const getEsculturaId = async (id: string) => {
     const url = `${process.env.NEXT_PUBLIC_API}/obras/${id}`;
     const response = await fetch(url);
     const data = (await response.json()) as Escultura;
-    console.log(data);
     return data;
   } catch (error: unknown) {
     console.error(error);
@@ -21,15 +19,14 @@ export const getEsculturaId = async (id: string) => {
   }
 };
 
-export const isValidQRToken = async (token: string) => {
-  const url = `${process.env.NEXT_PUBLIC_API}/qr/verify?token=${encodeURIComponent(token)}`;
+export const isValidQRToken = async (token: string, obraId: string) => {
+  const url = `${process.env.NEXT_PUBLIC_API}/qr/verify?token=${encodeURIComponent(token)}&obra_id=${encodeURIComponent(obraId)}`;
   const response = await fetch(url, { cache: "no-store" });
   if (!response?.ok) {
     // Invalid/forged QR token: treat as expired, never as valid.
     return true;
   }
   const data = await response.json();
-  console.log("EL DATA", data);
   return data?.expirado;
 };
 
@@ -58,38 +55,5 @@ export const getVote = async (esculturaId: number) => {
     };
   } catch (error) {
     return null;
-  }
-};
-
-export const postVote = async (esculturaId: number, rating: number) => {
-  const user = await getSessionUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  try {
-    const url = `${process.env.NEXT_PUBLIC_API}/votos`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(await getAuthHeaders()),
-      },
-      body: JSON.stringify({
-        usuario_id: user.id,
-        obra_id: esculturaId, // Agregamos el ID de la escultura
-        estrellas: rating,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error("Error al enviar el voto");
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error("Error:", error);
-    throw error;
   }
 };

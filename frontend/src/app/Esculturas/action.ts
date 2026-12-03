@@ -81,26 +81,34 @@ export const getVote = async (
 export const postVote = async (
   esculturaId: number,
   rating: number,
+  qrToken?: string,
 ): Promise<any> => {
   const user = await getSessionUser();
 
   if (!user) {
+    if (qrToken) {
+      redirect(`/login?next=${encodeURIComponent(`/Esculturas/${esculturaId}/${qrToken}`)}`);
+    }
     redirect("/login");
   }
 
   try {
     const url = `${process.env.NEXT_PUBLIC_API}/votos`;
+    const body: Record<string, unknown> = {
+      usuario_id: user.id,
+      obra_id: esculturaId,
+      estrellas: rating,
+    };
+    if (qrToken) {
+      body.qr_token = qrToken;
+    }
     const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         ...(await getAuthHeaders()),
       },
-      body: JSON.stringify({
-        usuario_id: user.id,
-        obra_id: esculturaId, // Agregamos el ID de la escultura
-        estrellas: rating,
-      }),
+      body: JSON.stringify(body),
     });
 
     if (!response.ok) {

@@ -14,15 +14,17 @@ export const handleGoogleLogin = async () => {
 };
 
 // manejo de login normal
-// esta funcion el facuBlanco no toco nada de nada.
-export async function handleLogin(data: FormData) {
-  const formData = {
-    correo: data.get("correo"),
-    contrasenia_hasheada: data.get("contrasenia_hasheada"),
-  };
+export async function handleLogin(
+  prevState: { error: string },
+  data: FormData,
+): Promise<{ error: string }> {
+  const next = data.get("next");
+  const correo = data.get("correo");
+  const contrasenia_hasheada = data.get("contrasenia_hasheada");
 
   const endpoint = `${process.env.NEXT_PUBLIC_API}/login`;
-  let redirectTo = "/";
+  let accessToken: string | undefined;
+  let rol: string | undefined;
 
   try {
     const response = await fetch(endpoint, {
@@ -30,25 +32,39 @@ export async function handleLogin(data: FormData) {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(formData),
+      body: JSON.stringify({ correo, contrasenia_hasheada }),
     });
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      return { error: "Correo o contraseña incorrectos." };
     }
     const respData = await response.json();
-    cookies().set("access_token", respData.token.access_token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60,
-    });
-    redirectTo = respData.user.rol === "admin" ? "/admin" : "/";
-  } catch (error) {
-    console.error(error);
-    throw new Error(
-      error instanceof Error ? error.message : "Error desconocido",
-    );
+    accessToken = respData.token.access_token;
+    rol = respData.user.rol;
+  } catch {
+    return { error: "Correo o contraseña incorrectos." };
   }
-  redirect(redirectTo);
+
+  if (!accessToken) return { error: "Correo o contraseña incorrectos." };
+
+  cookies().set("access_token", accessToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60,
+  });
+
+  let safeNext: string | null = null;
+  if (
+    typeof next === "string" &&
+    !next.includes("\\") &&
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    next !== "/login" &&
+    next !== "/register"
+  ) {
+    safeNext = next;
+  }
+
+  redirect(safeNext ?? (rol === "admin" ? "/admin" : "/"));
 }

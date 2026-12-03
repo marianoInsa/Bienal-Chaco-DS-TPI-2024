@@ -5,9 +5,10 @@ import FiveStarRating from "../../FiveStarRating";
 interface ObraCardProps {
   escultura: Escultura;
   vote: { rating: number } | null;
+  token: string;
 }
 
-export default function ObraCard({ escultura, vote }: ObraCardProps) {
+export default function ObraCard({ escultura, vote, token }: ObraCardProps) {
   return (
     <>
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -71,6 +72,7 @@ export default function ObraCard({ escultura, vote }: ObraCardProps) {
                   <FiveStarRating
                     esculturaId={escultura.id}
                     votoUsuario={vote || { rating: 0 }}
+                    qrToken={token}
                   />
                 </div>
               </div>

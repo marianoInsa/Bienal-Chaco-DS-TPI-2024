@@ -7,9 +7,10 @@ interface FiveStarRatingProps {
   votoUsuario: {
     rating: number;
   };
+  qrToken?: string;
 }
 
-export default function FiveStarRating({ esculturaId, votoUsuario}: FiveStarRatingProps) {
+export default function FiveStarRating({ esculturaId, votoUsuario, qrToken }: FiveStarRatingProps) {
   
   const [selectedRating, setSelectedRating] = useState(votoUsuario?.rating || 0);
   const [hoveredRating, setHoveredRating] = useState(0);
@@ -24,7 +25,7 @@ export default function FiveStarRating({ esculturaId, votoUsuario}: FiveStarRati
     if (selectedRating === 0) return;
     
     try {
-      await postVote(esculturaId, selectedRating);
+      await postVote(esculturaId, selectedRating, qrToken);
       setHasVoted(true);
     } catch (error) {
       console.error('Error al votar:', error);
@@ -37,6 +38,7 @@ export default function FiveStarRating({ esculturaId, votoUsuario}: FiveStarRati
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
+            aria-label={`${star} ${star === 1 ? "estrella" : "estrellas"}`}
             className="transition-colors focus:outline-none"
             onMouseEnter={() => setHoveredRating(star)}
             onMouseLeave={() => setHoveredRating(0)}
