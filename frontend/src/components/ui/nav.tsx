@@ -5,13 +5,21 @@ import Link from "next/link";
 import { deleteCookie } from "@/app/actions";
 import EditionSubmenu from "./editionSubmenu";
 import Image from "next/image";
+import type { SessionUser } from "@/lib/jwt";
 
-export default function Nav(cookieData: any, user: any) {
+type RequestCookie = { name: string; value: string };
+
+type NavProps = {
+  cookieData?: RequestCookie;
+  user: SessionUser | null;
+};
+
+export default function Nav({ cookieData, user }: NavProps) {
   // Estado para controlar si el menú lateral está abierto o cerrado
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Estado para controlar la visibilidad de la barra de navegación principal al hacer scroll
   const [isVisible, setIsVisible] = useState(true);
-  // Estado para almacenar la posición de scroll anterior
+  // Estado para controlar la posición de scroll anterior
   const [prevScrollPos, setPrevScrollPos] = useState(0);
 
   // Elementos del menú principal
@@ -53,6 +61,8 @@ export default function Nav(cookieData: any, user: any) {
     }
   };
 
+  const userLabel = user ? `Usuari@: ${user.correo}` : null;
+
   return (
     <>
       <nav
@@ -64,13 +74,11 @@ ${
 } 
 `}
       >
-        {cookieData?.user && (
-          <p className="sm:hidden block">
-            {`Usuari@: ${cookieData?.user?.nombre} ${cookieData?.user?.apellido}`}
-          </p>
+        {userLabel && (
+          <p className="sm:hidden block">{userLabel}</p>
         )}
         {/* Botón para cerrar sesión o enlace de inicio de sesión según el estado de la cookie */}
-        {cookieData?.cookieData ? (
+        {cookieData && user ? (
           <button
             onClick={async () => {
               await deleteCookie();
@@ -159,10 +167,8 @@ ${
         >
           Menú
         </button>
-        {cookieData?.user && (
-          <p className="ml-auto sm:block hidden">
-            {`Usuari@: ${cookieData?.user?.nombre} ${cookieData?.user?.apellido}`}
-          </p>
+        {userLabel && (
+          <p className="ml-auto sm:block hidden">{userLabel}</p>
         )}
       </div>
     </>

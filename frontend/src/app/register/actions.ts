@@ -3,8 +3,20 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 
-// tomo los datos del fomulario
-export async function handleRegister(data: FormData) {
+function sanitizeNext(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\"))
+    return null;
+  if (raw === "/login" || raw === "/register") return null;
+  return raw;
+}
+
+export async function handleRegister(
+  prevState: { error: string },
+  data: FormData,
+): Promise<{ error: string }> {
+  const next = sanitizeNext(data.get("next"));
+
   const formData = {
     nombre: data.get("nombre"),
     apellido: data.get("apellido"),
@@ -13,33 +25,48 @@ export async function handleRegister(data: FormData) {
     rol: "votante",
   };
 
-  // me conecto con el endpoint, mi bd
   const endpoint = `${process.env.NEXT_PUBLIC_API}/register`;
 
-  // mando el metodo post
+  let accessToken: string | undefined;
+
   try {
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
     });
 
-    const respData = await response.json();
     if (!response.ok) {
-      throw new Error(respData.message || "Algo salió mal.");
+      let msg = "No se pudo crear la cuenta.";
+      try {
+        const errData = await response.json();
+        const backendMsg = errData?.detail ?? errData?.message;
+        if (typeof backendMsg === "string" && backendMsg.length > 0) {
+          msg = backendMsg;
+        }
+      } catch {
+        /* ignore parse error */
+      }
+      return { error: msg };
     }
-    const cookieStore = cookies();
-    cookieStore.set("access_token", respData.token.access_token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60,
-    });
-  } catch (error) {
-    console.log(error);
+
+    const respData = await response.json();
+    accessToken = respData.token?.access_token;
+  } catch {
+    return { error: "No se pudo crear la cuenta." };
   }
-  redirect("/");
+
+  if (!accessToken) {
+    return { error: "No se pudo crear la cuenta." };
+  }
+
+  cookies().set("access_token", accessToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60,
+  });
+
+  redirect(next ?? "/");
 }

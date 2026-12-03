@@ -4,6 +4,7 @@ import "./globals.css";
 import Nav from "@/components/ui/nav";
 import { cookies } from "next/headers";
 import { NextAuthProvider } from "./providers";
+import { getSessionUser } from "@/lib/auth";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -19,13 +20,12 @@ export default async function RootLayout({
 }>) {
   const cookieStore = cookies();
   const accessToken = cookieStore.get("access_token");
-  const userString = cookieStore.get("user");
-  const user = userString ? JSON.parse(userString?.value) : null;
+  const sessionUser = await getSessionUser();
   return (
     <html lang="es">
       <body className={`${inter.className} min-h-screen bg-transparent`}>
         <NextAuthProvider>
-          <Nav cookieData={accessToken} user={user} />
+          <Nav cookieData={accessToken} user={sessionUser} />
           <main>{children}</main>
         </NextAuthProvider>
       </body>
