@@ -12,6 +12,11 @@ class VotosBase(BaseModel):
     class Config:
         from_attributes = True
 
+
+class VotosCreate(VotosBase):
+    qr_token: Optional[str] = None
+
+
 class VotosUpdate(VotosBase):
     usuario_id: Optional[int] = None
     obra_id: Optional[int] = None

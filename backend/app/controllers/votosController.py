@@ -17,7 +17,7 @@ class VotosController:
         return voto
 
     def post_voto(voto: VotosBase, db: Session):
-        new_voto = VotosModel(**voto.model_dump())
+        new_voto = VotosModel(**voto.model_dump(exclude={"qr_token"}))
         # verificar si usuario y obra existen y no estan borrados
         UserController.exists_user_by_id(voto.usuario_id, db)
         ObraController.exists_obra_by_id(voto.obra_id, db)

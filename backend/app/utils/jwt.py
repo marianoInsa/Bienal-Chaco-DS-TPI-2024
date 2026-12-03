@@ -87,3 +87,32 @@ def is_qr_token_expired(token: str):
     except JWTError:
         raise HTTPException(status_code=401, detail="Token inválido")
 
+
+def decode_qr_token(token: str):
+    """Decodifica un token QR.
+
+    Devuelve un dict con las claves:
+      - "payload": el payload decodificado (cuando la firma es válida)
+      - "expirado": True/False
+    Si la firma es inválida o el token no es decodificable, lanza HTTPException 401.
+    """
+    try:
+        payload = jwt.decode(
+            token, SECRET_KEY_QR, algorithms=[ALGORITHM], options={"verify_exp": True}
+        )
+        return {"payload": payload, "expirado": False}
+    except jwt.ExpiredSignatureError:
+        # Firma válida pero expirado: decodificar sin verificar exp para devolver payload
+        try:
+            payload = jwt.decode(
+                token,
+                SECRET_KEY_QR,
+                algorithms=[ALGORITHM],
+                options={"verify_exp": False},
+            )
+            return {"payload": payload, "expirado": True}
+        except JWTError:
+            raise HTTPException(status_code=401, detail="Token QR inválido")
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Token QR inválido")
+

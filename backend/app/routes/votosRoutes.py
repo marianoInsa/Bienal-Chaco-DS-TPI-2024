@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 
 from app.config.db import get_db
 from app.controllers.votosController import VotosController
-from app.dtos.votosDto import VotosBase, VotosUpdate
-from app.utils.jwt import get_current_user
+from app.dtos.votosDto import VotosCreate, VotosUpdate
+from app.utils.jwt import decode_qr_token, get_current_user
 
 votos = APIRouter()
 
@@ -19,9 +19,35 @@ def _ensure_own_voto(payload: dict, usuario_id: int):
         )
 
 
+def _validate_qr_token_for_obra(qr_token, obra_id: int):
+    if not qr_token:
+        raise HTTPException(
+            status_code=403,
+            detail="Token QR requerido para votar",
+        )
+    decoded = decode_qr_token(qr_token)
+    if decoded["expirado"]:
+        raise HTTPException(
+            status_code=401,
+            detail="Token QR expirado",
+        )
+    payload = decoded["payload"]
+    payload_obra_id = payload.get("obra_id")
+    try:
+        payload_obra_id = int(payload_obra_id) if payload_obra_id is not None else None
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Token QR inválido")
+    if payload_obra_id != int(obra_id):
+        raise HTTPException(
+            status_code=401,
+            detail="Token QR no corresponde a la obra",
+        )
+
+
 @votos.post("/votos", tags=["votos"])
-def post_voto(voto: VotosBase, db: Session = Depends(get_db), payload: dict = Depends(get_current_user)):
+def post_voto(voto: VotosCreate, db: Session = Depends(get_db), payload: dict = Depends(get_current_user)):
     _ensure_own_voto(payload, voto.usuario_id)
+    _validate_qr_token_for_obra(voto.qr_token, voto.obra_id)
     return VotosController.post_voto(voto, db)
 
 
