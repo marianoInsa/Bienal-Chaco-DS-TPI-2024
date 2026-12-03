@@ -1,6 +1,7 @@
 from app.config.db import get_db
 from app.controllers.authorsController import AuthorController
 from app.dtos.authorsDto import AuthorBase, AuthorCreate, AuthorOut, AuthorUpdate
+from app.utils.jwt import require_admin
 from fastapi import APIRouter, Depends
 from fastapi_pagination import Page, Params
 from fastapi_pagination.ext.sqlalchemy import paginate
@@ -25,15 +26,15 @@ def get_author_by_id(id: int, db: Session = Depends(get_db)):
 
 
 @author.post("/autores", tags=["autores"])
-def create_author(author: AuthorCreate, db: Session = Depends(get_db)):
+def create_author(author: AuthorCreate, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return AuthorController.create_author(author, db)
 
 
 @author.patch("/autores/{id}", tags=["autores"])
-def update_author(id: int, updatedAuthor: AuthorUpdate, db: Session = Depends(get_db)):
+def update_author(id: int, updatedAuthor: AuthorUpdate, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return AuthorController.update_author(id, updatedAuthor, db)
 
 
 @author.delete("/autores/{id}", tags=["autores"])
-def delete_author(id: int, db: Session = Depends(get_db)):
+def delete_author(id: int, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return AuthorController.delete_author(id, db)

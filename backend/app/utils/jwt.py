@@ -3,7 +3,8 @@ from os import getenv
 from typing import Optional
 
 from dotenv import load_dotenv
-from fastapi import HTTPException
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 
 load_dotenv()
@@ -38,6 +39,30 @@ def verify_token(token: str):
         return payload
     except JWTError:
         return None
+
+
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)):
+    if credentials is None:
+        raise HTTPException(status_code=401, detail="No autenticado")
+    payload = verify_token(credentials.credentials)
+    if payload is None:
+        raise HTTPException(status_code=401, detail="Token inválido")
+    return payload
+
+
+def require_admin(payload=Depends(get_current_user)):
+    if payload.get("rol") != "admin":
+        raise HTTPException(status_code=403, detail="Requiere rol admin")
+    return payload
+
+
+def require_qr_viewer(payload=Depends(get_current_user)):
+    if payload.get("rol") not in ("admin", "visualizadorQR"):
+        raise HTTPException(status_code=403, detail="Requiere rol administrador o visualizadorQR")
+    return payload
 
 
 def create_qr_token(data: dict, expires_delta: Optional[timedelta] = None):

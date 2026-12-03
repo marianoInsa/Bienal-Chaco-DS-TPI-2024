@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.config.db import get_db
 from app.controllers.eventsController import EventController
 from app.dtos.eventsDto import EventOut, EventCreate, EventUpdate
+from app.utils.jwt import require_admin
 
 events = APIRouter()
 
@@ -23,16 +24,16 @@ def get_event_by_edicion(edicion: int, db: Session = Depends(get_db)):
 
 
 @events.post("/eventos", tags=["eventos"])
-def create_event(events: EventCreate, db: Session = Depends(get_db)):
+def create_event(events: EventCreate, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return EventController.create_event(events, db)
 
 
 @events.patch("/eventos/{edicion}", tags=["eventos"])
-def update_event(edicion: int, updatedEvent: EventUpdate, db: Session = Depends(get_db)):
+def update_event(edicion: int, updatedEvent: EventUpdate, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return EventController.update_event(edicion, updatedEvent, db)
 
 
 @events.delete("/eventos/{edicion}", tags=["eventos"])
-def delete_event(edicion: int, db: Session = Depends(get_db)):
+def delete_event(edicion: int, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return EventController.delete_event(edicion, db)
 
