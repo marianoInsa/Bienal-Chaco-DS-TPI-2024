@@ -6,7 +6,7 @@ import Search from "@/components/ui/search";
 
 interface ClientPageProps {
   esculturasInicio: Escultura[];
-  usuario: Usuario;
+  usuario: Usuario | null;
 }
 
 export default function ClientPage({

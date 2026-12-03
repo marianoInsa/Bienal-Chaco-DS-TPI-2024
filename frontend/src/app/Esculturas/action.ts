@@ -1,7 +1,7 @@
 "use server";
 import { EsculturaPaginatedResponse } from "@/types";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSessionUser, getAuthHeaders } from "@/lib/auth";
 
 export const getEsculturas = async (
   pageNumber = 1,
@@ -24,9 +24,10 @@ export const getEsculturas = async (
 
 export const getQRToken = async () => {
   const url = `${process.env.NEXT_PUBLIC_API}/qr`;
-  const response = await fetch(url);
+  const response = await fetch(url, {
+    headers: await getAuthHeaders(),
+  });
 
-  console.log(response);
   if (!response.ok) {
     throw new Error(`Error ${response.status}: ${response.statusText}`);
   }
@@ -49,14 +50,15 @@ export const getVote = async (
   esculturaId: number,
 ): Promise<{ rating: number } | null> => {
   try {
-    const userString = cookies().get("user");
-    const user = userString ? JSON.parse(userString?.value) : null;
+    const user = await getSessionUser();
 
     if (!user) {
       return null;
     }
     const url = `${process.env.NEXT_PUBLIC_API}/votos/${user.id}/${esculturaId}`;
-    const response = await fetch(url);
+    const response = await fetch(url, {
+      headers: await getAuthHeaders(),
+    });
 
     if (!response.ok) {
       if (response.status === 404) {
@@ -79,12 +81,9 @@ export const postVote = async (
   esculturaId: number,
   rating: number,
 ): Promise<any> => {
-  const cookieStore = cookies();
-  const accessToken = cookieStore.get("access_token");
-  const userString = cookieStore.get("user");
-  const user = userString ? JSON.parse(userString?.value) : null;
+  const user = await getSessionUser();
 
-  if (!accessToken) {
+  if (!user) {
     redirect("/login");
   }
 
@@ -94,10 +93,10 @@ export const postVote = async (
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken?.value}`,
+        ...(await getAuthHeaders()),
       },
       body: JSON.stringify({
-        usuario_id: user?.id,
+        usuario_id: user.id,
         obra_id: esculturaId, // Agregamos el ID de la escultura
         estrellas: rating,
       }),

@@ -4,7 +4,7 @@ import SculptureCard from "./sculptureCard";
 
 type SculptureList = {
   esculturasInicio: Escultura[];
-  usuario: Usuario;
+  usuario: Usuario | null;
 };
 
 export default function SculptureList({

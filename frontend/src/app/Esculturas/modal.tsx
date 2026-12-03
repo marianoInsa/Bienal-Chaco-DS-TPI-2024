@@ -7,7 +7,7 @@ import QRCode from "./qrCode";
 interface ModalProps {
   isModalOpen: boolean;
   setIsModalOpen: (isOpen: boolean) => void;
-  usuario: Usuario;
+  usuario: Usuario | null;
   escultura: Escultura; // Cambiado de EsculturaPaginatedResponse a Escultura
 }
 

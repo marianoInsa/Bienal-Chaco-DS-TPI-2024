@@ -1,14 +1,11 @@
 // acá va el fetch de las esculturas
 "use server";
 import { Escultura } from "@/types";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSessionUser, getAuthHeaders } from "@/lib/auth";
 
 export async function getUser() {
-  const cookiesStore = cookies();
-  const userString = cookiesStore.get("user");
-  const user = userString ? JSON.parse(userString?.value) : null;
-  return user;
+  return getSessionUser();
 }
 
 export const getEsculturaId = async (id: string) => {
@@ -25,10 +22,11 @@ export const getEsculturaId = async (id: string) => {
 };
 
 export const isValidQRToken = async (token: string) => {
-  const url = `${process.env.NEXT_PUBLIC_API}/qr/verify?token=${token}`;
+  const url = `${process.env.NEXT_PUBLIC_API}/qr/verify?token=${encodeURIComponent(token)}`;
   const response = await fetch(url);
   if (!response?.ok) {
-    throw new Error(`Error ${response.status}: ${response.statusText}`);
+    // Invalid/forged QR token: treat as expired, never as valid.
+    return true;
   }
   const data = await response.json();
   console.log("EL DATA", data);
@@ -37,14 +35,15 @@ export const isValidQRToken = async (token: string) => {
 
 export const getVote = async (esculturaId: number) => {
   try {
-    const userString = cookies().get("user");
-    const user = userString ? JSON.parse(userString?.value) : null;
+    const user = await getSessionUser();
 
     if (!user) {
       return null;
     }
     const url = `${process.env.NEXT_PUBLIC_API}/votos/${user.id}/${esculturaId}`;
-    const response = await fetch(url);
+    const response = await fetch(url, {
+      headers: await getAuthHeaders(),
+    });
 
     if (!response.ok) {
       if (response.status === 404) {
@@ -63,12 +62,9 @@ export const getVote = async (esculturaId: number) => {
 };
 
 export const postVote = async (esculturaId: number, rating: number) => {
-  const cookieStore = cookies();
-  const accessToken = cookieStore.get("access_token");
-  const userString = cookieStore.get("user");
-  const user = userString ? JSON.parse(userString?.value) : null;
+  const user = await getSessionUser();
 
-  if (!accessToken) {
+  if (!user) {
     redirect("/login");
   }
 
@@ -78,10 +74,10 @@ export const postVote = async (esculturaId: number, rating: number) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken.value}`,
+        ...(await getAuthHeaders()),
       },
       body: JSON.stringify({
-        usuario_id: user?.id,
+        usuario_id: user.id,
         obra_id: esculturaId, // Agregamos el ID de la escultura
         estrellas: rating,
       }),

@@ -5,7 +5,7 @@ import Modal from "./modal";
 
 type UserProps = {
   escultura: Escultura;
-  usuario: Usuario;
+  usuario: Usuario | null;
 };
 
 export default function SculptureCard({ escultura, usuario }: UserProps) {
