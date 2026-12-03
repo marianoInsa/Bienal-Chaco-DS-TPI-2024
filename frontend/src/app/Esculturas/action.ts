@@ -22,10 +22,11 @@ export const getEsculturas = async (
   return response.json();
 };
 
-export const getQRToken = async () => {
-  const url = `${process.env.NEXT_PUBLIC_API}/qr`;
+export const getQRToken = async (obraId: number) => {
+  const url = `${process.env.NEXT_PUBLIC_API}/qr?obra_id=${obraId}`;
   const response = await fetch(url, {
     headers: await getAuthHeaders(),
+    cache: "no-store",
   });
 
   if (!response.ok) {

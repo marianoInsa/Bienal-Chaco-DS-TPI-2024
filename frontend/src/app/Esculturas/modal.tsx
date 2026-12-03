@@ -8,7 +8,7 @@ interface ModalProps {
   isModalOpen: boolean;
   setIsModalOpen: (isOpen: boolean) => void;
   usuario: Usuario | null;
-  escultura: Escultura; // Cambiado de EsculturaPaginatedResponse a Escultura
+  escultura: Escultura;
 }
 
 export default function Modal({
@@ -19,9 +19,8 @@ export default function Modal({
 }: ModalProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [voto, setVoto] = useState<{ rating: number } | null>(null);
-  const imageArray = escultura.imagenes; // Ya no necesitamos Object.values ni items[0]
+  const imageArray = escultura.imagenes;
 
-  // Funciones de navegación
   const nextImage = (e: React.MouseEvent) => {
     e.stopPropagation();
     setCurrentImageIndex((prev) => (prev + 1) % imageArray.length);
@@ -33,6 +32,7 @@ export default function Modal({
       (prev) => (prev - 1 + imageArray.length) % imageArray.length,
     );
   };
+
   useEffect(() => {
     const fetchVoto = async () => {
       if (isModalOpen) {
@@ -44,46 +44,29 @@ export default function Modal({
         }
       }
     };
-
     fetchVoto();
   }, [isModalOpen, escultura.id]);
 
   if (!isModalOpen) return null;
 
-  // useEffect(() => {
-  //   const fetchVoto = async () => {
-  //     if (isOpen) {
-  //       // Solo hacer la petición si el modal está abierto
-  //       try {
-  //         const votoDatos = await getVote(escultura.id);
-  //         console.log("votoDatos", votoDatos);
-  //         setVoto(votoDatos);
-  //       } catch (error) {
-  //         console.error("Error al obtener el voto:", error);
-  //       }
-  //     }
-  //   };
-  //
-  //   fetchVoto();
-  // }, [isOpen, escultura.id]);
-  if (!isModalOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-[1000px] h-fit min-h-[600px] overflow-hidden relative">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start md:items-center justify-center z-50 overflow-y-auto p-0 md:p-4">
+      <div className="bg-white rounded-lg w-full max-w-[1000px] max-h-[100dvh] md:max-h-[90dvh] overflow-y-auto md:overflow-hidden relative flex flex-col">
         <button
           onClick={() => setIsModalOpen(false)}
           className="absolute top-4 right-4 text-gray-700 hover:text-black z-10"
+          aria-label="Cerrar"
         >
           <span className="text-2xl">✕</span>
         </button>
 
-        <div className="flex flex-col md:flex-row h-full flex-grow">
+        <div className="flex flex-col md:flex-row flex-grow min-h-0">
           {/* Contenedor de imagen con navegación */}
-          <div className="w-full md:w-1/2 h-[50vh] md:h-full flex-shrink-0 bg-gray-100 relative group">
+          <div className="w-full md:w-1/2 h-[35dvh] md:h-auto md:flex-1 md:self-stretch flex-shrink-0 bg-gray-100 relative group">
             <img
               src={escultura.imagenes[currentImageIndex].url}
               alt={escultura.nombre_obra}
-              className="w-full h-full object-contain py-auto my-auto"
+              className="w-full h-full object-contain"
             />
 
             {/* Flechas de navegación */}
@@ -151,9 +134,15 @@ export default function Modal({
           </div>
 
           {/* Contenedor de detalles */}
-          <div className="w-full md:w-1/2 md:h-full relative">
-            <div className="p-4 md:p-6 overflow-y-auto h-[calc(100%-80px)] md:h-[calc(100%-80px)]">
-              {/* Header y contenido - sin cambios */}
+          <div className="w-full md:w-1/2 md:flex-1 md:overflow-y-auto md:max-h-[90dvh] relative">
+            <div className="p-4 md:p-6">
+              {/* QR arriba del detalle para visualizadorQR */}
+              {usuario?.rol === "visualizadorQR" && (
+                <div className="mb-6">
+                  <QRCode id={escultura.id} />
+                </div>
+              )}
+
               {/* Header */}
               <h2 className="text-2xl font-bold mb-4">
                 Información de la escultura
@@ -201,7 +190,7 @@ export default function Modal({
                 </div>
               </div>
 
-              {/* Información del autor */}
+              {/* Puntaje */}
               <div className="mt-8">
                 <h2 className="text-2xl font-bold mb-4">Puntaje de la Obra</h2>
                 <div className="space-y-2">
@@ -212,21 +201,6 @@ export default function Modal({
                 </div>
               </div>
             </div>
-              {usuario?.rol === "visualizadorQR" && (
-                <div className="mt-8">
-                  <QRCode id={escultura.id} />
-                </div>
-              )}
-
-            {/* Sistema de rating */}
-            {/* <div className="absolute bottom-0 right-0 w-full bg-white border-t border-gray-200 p-4 md:p-6"> */}
-            {/*   <div className="scale-75 md:scale-100 transform-origin-center"> */}
-            {/*     <FiveStarRating */}
-            {/*       esculturaId={escultura.id} */}
-            {/*       votoUsuario={voto || { rating: 0 }} */}
-            {/*     /> */}
-            {/*   </div> */}
-            {/* </div> */}
           </div>
         </div>
       </div>
