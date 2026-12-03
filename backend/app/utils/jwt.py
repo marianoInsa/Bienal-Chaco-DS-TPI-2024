@@ -18,8 +18,11 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     if expires_delta:
         expire = datetime.now() + expires_delta
     else:
-        expire = datetime.now() + timedelta(minutes=15)
-    to_encode.update({"exp": expire})
+        expire = datetime.now() + timedelta(
+            minutes=int(ACCESS_TOKEN_EXPIRE_MINUTES or 60)
+        )
+    # jose encodes naive datetimes as if they were UTC; send an epoch instead
+    to_encode.update({"exp": int(expire.timestamp())})
     encode_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encode_jwt
 
@@ -35,7 +38,7 @@ def verify_token(token: str):
 def create_qr_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
     if expires_delta:
-        expire = int((datetime.now()).timestamp())
+        expire = int((datetime.now() + expires_delta).timestamp())
     else:
         expire = int((datetime.now() + timedelta(minutes=1)).timestamp())
     to_encode.update({"exp": expire})

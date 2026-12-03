@@ -21,7 +21,9 @@ class AuthController:
         )
         if not verif:
             raise HTTPException(status_code=401, detail="Credenciales invalidas")
-        access_token = create_access_token(data={"sub": user_b.correo})
+        access_token = create_access_token(
+            data={"sub": user_b.correo, "id": user_b.id, "rol": user_b.rol}
+        )
         token_response = Token(access_token=access_token, token_type="bearer")
         user_response = {
             "id": user_b.id,
