@@ -48,3 +48,18 @@ class User(UserBase):
     class Config:
         from_attributes = True
 
+
+# DTO de salida que nunca expone el hash de contrasenia.
+class UserOut(BaseModel):
+    id: int
+    nombre: str
+    apellido: str
+    rol: str
+    correo: str
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    deleted_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+

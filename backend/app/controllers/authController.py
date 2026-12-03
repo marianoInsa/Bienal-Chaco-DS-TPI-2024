@@ -37,6 +37,8 @@ class AuthController:
     def register(user: UserCreate, db: Session):
         # El registro publico siempre crea votantes; el rol del cliente se ignora.
         user.rol = "votante"
+        # Ignorar cualquier id inyectado por el cliente; el autoincremento decide.
+        user.id = None
         respuesta = UserController.create_user(user, db)
         access_token = create_access_token(
             data={

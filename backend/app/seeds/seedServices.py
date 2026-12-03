@@ -3,8 +3,8 @@ import random
 from datetime import datetime
 from os import path
 from passlib.context import CryptContext
+from sqlalchemy import update
 from sqlalchemy.orm import Session
-from app.controllers.obrasController import ObraController
 from app.models.obrasModel import ObrasModel
 
 
@@ -160,17 +160,39 @@ def seed_votos(model, db: Session):
             with open(json_path, "r", encoding="utf-8") as file:
                 votos = json.load(file)
 
+            # Crear todos los registros de voto en memoria.
             records = []
             for voto in votos:
-                record = model(
-                    usuario_id=voto["usuario_id"],
-                    obra_id=voto["obra_id"],
-                    estrellas=voto["estrellas"],
+                records.append(
+                    model(
+                        usuario_id=voto["usuario_id"],
+                        obra_id=voto["obra_id"],
+                        estrellas=voto["estrellas"],
+                    )
                 )
-                ObraController.incrementar_votos_y_puntaje(voto["obra_id"], voto["estrellas"], db)
-                records.append(record)
-
             db.add_all(records)
+
+            # Agregar cant_votos y puntaje_total por obra en memoria.
+            agregados_por_obra: dict[int, dict[str, int]] = {}
+            for voto in votos:
+                oid = voto["obra_id"]
+                entrada = agregados_por_obra.setdefault(oid, {"cant": 0, "puntaje": 0})
+                entrada["cant"] += 1
+                entrada["puntaje"] += voto["estrellas"]
+
+            # Un UPDATE por obra (bulk) usando el helper existente pero sin commit interno.
+            for obra_id, agg in agregados_por_obra.items():
+                stmt = (
+                    update(ObrasModel)
+                    .where(ObrasModel.id == obra_id)
+                    .values(
+                        cant_votos=ObrasModel.cant_votos + agg["cant"],
+                        puntaje_total=ObrasModel.puntaje_total + agg["puntaje"],
+                    )
+                )
+                db.execute(stmt)
+
+            # Un solo commit para toda la operacion.
             db.commit()
             print(f"{len(records)} votos insertados en la tabla {model.__tablename__}.")
 
