@@ -13,7 +13,6 @@ function QRCode({ id }: { id: number }) {
         try {
           const currentUrl = window.location.origin;
           const token = (await getQRToken()).qr_token;
-          console.log("Token:", token);
           const newUrl = `${currentUrl}/Esculturas/${id}/${token}`;
           if (isMounted) {
             setUrl(newUrl);
@@ -26,13 +25,13 @@ function QRCode({ id }: { id: number }) {
     generateUrl();
     const interval = setInterval(() => {
       generateUrl();
-    }, 600000);
+    }, 60000);
 
     return () => {
       isMounted = false;
       clearInterval(interval);
     }; // Cleanup on component unmount
-  }, []);
+  }, [id]);
 
   const handleClick = () => {
     setIsFullScreen(!isFullScreen);

@@ -1,5 +1,6 @@
 "use server";
 import { Autor } from "@/types";
+import { getAuthHeaders } from "@/lib/auth";
 
 const handleResponse = async (response: Response) => {
   if (!response.ok) {
@@ -28,6 +29,7 @@ export const createAutor = async (autor: Autor) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(await getAuthHeaders()),
       },
       body: JSON.stringify(autor),
     });
@@ -45,6 +47,7 @@ export const updateAutor = async (id: number, autor: Autor) => {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...(await getAuthHeaders()),
       },
       body: JSON.stringify(autor),
     });
@@ -60,6 +63,7 @@ export const deleteAutor = async (id: number) => {
     const url = `${process.env.NEXT_PUBLIC_API}/autores/${id}`;
     const response = await fetch(url, {
       method: 'DELETE',
+      headers: await getAuthHeaders(),
     });
     await handleResponse(response);
   } catch (error) {

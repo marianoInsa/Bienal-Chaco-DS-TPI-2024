@@ -1,5 +1,6 @@
 "use server";
 import { Eventos } from "@/types";
+import { getAuthHeaders } from "@/lib/auth";
 
 const handleResponse = async (response: Response) => {
   if (!response.ok) {
@@ -28,6 +29,7 @@ export const createEvento = async (evento: Eventos) => {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        ...(await getAuthHeaders()),
       },
       body: JSON.stringify(evento),
     });
