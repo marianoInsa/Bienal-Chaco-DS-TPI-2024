@@ -82,12 +82,11 @@ export interface Eventos {
 }
 
 export interface Usuario {
-  contrasenia_hasheada: string;
   id: number;
   correo: string;
   rol: "votante" | "admin" | "visualizadorQR";
-  nombre: string;
-  apellido: string;
+  nombre?: string;
+  apellido?: string;
 }
 
 

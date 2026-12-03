@@ -22,6 +22,7 @@ export async function handleLogin(data: FormData) {
   };
 
   const endpoint = `${process.env.NEXT_PUBLIC_API}/login`;
+  let redirectTo = "/";
 
   try {
     const response = await fetch(endpoint, {
@@ -35,13 +36,19 @@ export async function handleLogin(data: FormData) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const respData = await response.json();
-    cookies().set("access_token", respData.token.access_token);
-    cookies().set("user", JSON.stringify(respData.user));
+    cookies().set("access_token", respData.token.access_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60,
+    });
+    redirectTo = respData.user.rol === "admin" ? "/admin" : "/";
   } catch (error) {
     console.error(error);
     throw new Error(
       error instanceof Error ? error.message : "Error desconocido",
     );
   }
-  redirect("/");
+  redirect(redirectTo);
 }

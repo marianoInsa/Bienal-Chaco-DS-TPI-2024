@@ -30,9 +30,14 @@ export async function handleRegister(data: FormData) {
     if (!response.ok) {
       throw new Error(respData.message || "Algo salió mal.");
     }
-    const cookieStore = await cookies();
-    cookieStore.set("access_token", respData.token.access_token);
-    cookieStore.set("user", JSON.stringify(respData.user));
+    const cookieStore = cookies();
+    cookieStore.set("access_token", respData.token.access_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60,
+    });
   } catch (error) {
     console.log(error);
   }
