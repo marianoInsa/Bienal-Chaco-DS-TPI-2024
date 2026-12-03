@@ -1,7 +1,5 @@
 import { Escultura, Usuario } from "@/types";
-import FiveStarRating from "./FiveStarRating";
-import { getVote } from "./action";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import QRCode from "./qrCode";
 
 interface ModalProps {
@@ -18,7 +16,6 @@ export default function Modal({
   setIsModalOpen,
 }: ModalProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [voto, setVoto] = useState<{ rating: number } | null>(null);
   const imageArray = escultura.imagenes;
 
   const nextImage = (e: React.MouseEvent) => {
@@ -32,20 +29,6 @@ export default function Modal({
       (prev) => (prev - 1 + imageArray.length) % imageArray.length,
     );
   };
-
-  useEffect(() => {
-    const fetchVoto = async () => {
-      if (isModalOpen) {
-        try {
-          const votoDatos = await getVote(escultura.id);
-          setVoto(votoDatos);
-        } catch (error) {
-          console.error("Error al obtener el voto:", error);
-        }
-      }
-    };
-    fetchVoto();
-  }, [isModalOpen, escultura.id]);
 
   if (!isModalOpen) return null;
 

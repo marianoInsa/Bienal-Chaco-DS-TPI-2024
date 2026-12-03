@@ -15,6 +15,7 @@ export default function FiveStarRating({ esculturaId, votoUsuario, qrToken }: Fi
   const [selectedRating, setSelectedRating] = useState(votoUsuario?.rating || 0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [hasVoted, setHasVoted] = useState(!!votoUsuario?.rating);
+  const [error, setError] = useState<string | null>(null);
   
   useEffect(() => {
     setSelectedRating(votoUsuario?.rating || 0);
@@ -23,12 +24,14 @@ export default function FiveStarRating({ esculturaId, votoUsuario, qrToken }: Fi
 
   const handleVote = async () => {
     if (selectedRating === 0) return;
+    setError(null);
     
     try {
       await postVote(esculturaId, selectedRating, qrToken);
       setHasVoted(true);
     } catch (error) {
       console.error('Error al votar:', error);
+      setError('No se pudo registrar el voto. Escaneá el código QR nuevamente.');
     }
   };
 
@@ -42,7 +45,7 @@ export default function FiveStarRating({ esculturaId, votoUsuario, qrToken }: Fi
             className="transition-colors focus:outline-none"
             onMouseEnter={() => setHoveredRating(star)}
             onMouseLeave={() => setHoveredRating(0)}
-            onClick={() => setSelectedRating(star)}
+            onClick={() => { setSelectedRating(star); setError(null); }}
             disabled={hasVoted}
           >
             <svg
@@ -82,6 +85,12 @@ export default function FiveStarRating({ esculturaId, votoUsuario, qrToken }: Fi
         <span className="text-green-600 font-medium pl-3">
           ¡Gracias por tu voto!
         </span>
+      )}
+
+      {error && (
+        <p role="alert" className="text-red-600 text-sm ml-3">
+          {error}
+        </p>
       )}
     </div>
   );
