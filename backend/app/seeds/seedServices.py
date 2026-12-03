@@ -92,39 +92,17 @@ def insert_usuarios(model, db: Session):
         "correo": "visualizador@qr.com",
         "rol": "visualizadorQR",
     }
-    votante_data = {
-        "nombre": "prueba",
-        "apellido": "prueba",
-        "contrasenia_hasheada": pwd_context.hash("1234"),
-        "correo": "prueba@hotmail.com",
-        "rol": "votante",
-    }
 
-    existing_user = db.query(model).filter_by(correo=admin_data["correo"]).first()
-    if not existing_user:
-        new_user = model(**admin_data)
-        db.add(new_user)
-
-    existing_user = (
-        db.query(model).filter_by(correo=visualizador_data["correo"]).first()
-    )
-    if not existing_user:
-        new_user = model(**visualizador_data)
-        db.add(new_user)
-
-    existing_user = db.query(model).filter_by(correo=votante_data["correo"]).first()
-    if not existing_user:
-        new_user = model(**votante_data)
-        db.add(new_user)
+    for user_data in (admin_data, visualizador_data, votante_data):
+        existing_user = db.query(model).filter_by(correo=user_data["correo"]).first()
+        if not existing_user:
+            db.add(model(**user_data))
+            print(
+                f"Usuario {user_data['nombre']} insertado en la tabla {model.__tablename__}."
+            )
 
     # Insert the user into the database
     db.commit()
-    print(
-        f"Usuario {admin_data['nombre']} insertado en la tabla {model.__tablename__}."
-    )
-    print(
-        f"Usuario {votante_data['nombre']} insertado en la tabla {model.__tablename__}."
-    )
 
 
 def seed_imagenes(model, db: Session):

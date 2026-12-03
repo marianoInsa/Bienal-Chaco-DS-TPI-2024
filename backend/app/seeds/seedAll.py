@@ -17,6 +17,7 @@ def seed_all():
         # Insertar usuarios
         json_path = path.join(path.dirname(__file__), "data", "users.json")
         seed_table(UserModel, json_path, db, date_fields=[])
+        insert_usuarios(UserModel, db)
 
         # Insertar autores
         json_path = path.join(path.dirname(__file__), "data", "authors.json")
