@@ -25,7 +25,7 @@ function QRCode({ id }: { id: number }) {
     generateUrl();
     const interval = setInterval(() => {
       generateUrl();
-    }, 60000);
+    }, 55000);
 
     return () => {
       isMounted = false;
