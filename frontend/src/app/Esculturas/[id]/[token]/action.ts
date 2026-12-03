@@ -23,7 +23,7 @@ export const getEsculturaId = async (id: string) => {
 
 export const isValidQRToken = async (token: string) => {
   const url = `${process.env.NEXT_PUBLIC_API}/qr/verify?token=${encodeURIComponent(token)}`;
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: "no-store" });
   if (!response?.ok) {
     // Invalid/forged QR token: treat as expired, never as valid.
     return true;
