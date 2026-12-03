@@ -16,3 +16,7 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+
+# Tool artifacts
+.playwright-mcp/
+.pytest_cache/

@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Frontend — Next.js
 
-## Getting Started
+Frontend del sistema de gestión de la Bienal Internacional de Escultura del Chaco, desarrollado con Next.js 14.
 
-First, run the development server:
+## Requisitos previos
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+* Node.js 20 o superior
+
+## Configuración del entorno de desarrollo
+
+### 1. Instalar las dependencias
+
+```powershell
+cd frontend
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configurar las variables de entorno
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+Copy-Item .env.example .env
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Variables documentadas en `.env.example`:
 
-## Learn More
+```plaintext
+NEXT_PUBLIC_API=http://127.0.0.1:8000
+NEXTAUTH_URL=http://localhost:3010
+SECRET=
+SECRET_KEY=
+NEXT_PUBLIC_APP_URL=
+```
 
-To learn more about Next.js, take a look at the following resources:
+* `NEXT_PUBLIC_API`: URL del backend FastAPI.
+* `NEXTAUTH_URL`: URL pública del frontend. Debe coincidir con el puerto real; si se habilita Google login, debe ser la URL pública accesible.
+* `SECRET_KEY`: debe ser igual al `SECRET_KEY` del backend (el middleware verifica el JWT con esta clave).
+* `NEXT_PUBLIC_APP_URL`: opcional. Si está vacía, el QR usa `window.location.origin`. En LAN/producción, fijar la URL accesible sin barra final (ej. `http://192.168.100.11:3010`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Ejecutar el servidor de desarrollo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+```powershell
+npm run dev -- -H 0.0.0.0 -p 3010
+```
 
-## Deploy on Vercel
+El frontend queda disponible en `http://localhost:3010`. Se usa el puerto **3010** porque el 3000 puede estar ocupado por otros servicios (en esta máquina lo usa `wslrelay`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+> **Advertencia:** no ejecutar `next build` con `next dev` corriendo; reemplaza la carpeta `.next` y produce 404 de chunks. Reiniciar el dev server después del build.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Probar QR desde el celular
+
+1. PC y celular en la misma red Wi-Fi.
+2. Abrir el frontend en la PC con `http://<IP-LAN>:3010` (ej. `http://192.168.100.11:3010`), no `localhost`.
+3. Permitir el puerto 3010 en el firewall de Windows (requiere admin):
+   ```powershell
+   New-NetFirewallRule -DisplayName "Bienal frontend 3010" -Direction Inbound -Protocol TCP -LocalPort 3010 -Action Allow
+   ```
+4. El QR debe contener `http://<IP-LAN>:3010/Esculturas/<id>/<token>`, nunca `localhost`.

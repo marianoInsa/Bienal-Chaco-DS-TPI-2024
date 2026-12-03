@@ -122,10 +122,32 @@ cd frontend
 npm install
 Copy-Item .env.example .env
 # editar .env: SECRET_KEY debe ser igual al SECRET_KEY del backend
-npm run dev
+npm run dev -- -H 0.0.0.0 -p 3010
 ```
 
-El frontend queda disponible en <http://localhost:3000>.
+El frontend queda disponible en `http://localhost:3010`. Se usa el puerto **3010** porque el 3000 puede estar ocupado por otros servicios (en esta máquina lo usa `wslrelay`).
+
+#### Variable `NEXT_PUBLIC_APP_URL`
+
+Define la URL pública que se codifica en los QR. Si está vacía, el frontend usa `window.location.origin`. Para pruebas en LAN, conviene fijarla:
+
+```env
+NEXT_PUBLIC_APP_URL=http://192.168.100.11:3010
+```
+
+Sin barra final. Debe ser accesible desde el celular.
+
+#### Probar QR desde el celular
+
+1. PC y celular en la misma red Wi-Fi.
+2. Abrir el frontend en la PC con `http://<IP-LAN>:3010` (ej. `http://192.168.100.11:3010`), no `localhost`.
+3. Permitir el puerto 3010 en el firewall de Windows (requiere admin):
+   ```powershell
+   New-NetFirewallRule -DisplayName "Bienal frontend 3010" -Direction Inbound -Protocol TCP -LocalPort 3010 -Action Allow
+   ```
+4. El QR debe contener `http://<IP-LAN>:3010/Esculturas/<id>/<token>`, nunca `localhost`.
+
+> **Advertencia:** no ejecutar `next build` con `next dev` corriendo; reemplaza la carpeta `.next` y produce 404 de chunks. Reiniciar el dev server después del build.
 
 ### Credenciales semilla
 * `admin@admin.com` / `admin`

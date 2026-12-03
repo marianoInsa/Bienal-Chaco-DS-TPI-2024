@@ -36,17 +36,6 @@ export const getQRToken = async (obraId: number) => {
   return response.json();
 };
 
-export const isValidQRToken = async (token: string) => {
-  const url = `${process.env.NEXT_PUBLIC_API}/qr/verify?token=${token}`;
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Error ${response.status}: ${response.statusText}`);
-  }
-
-  return response.json();
-};
-
 export const getVote = async (
   esculturaId: number,
 ): Promise<{ rating: number } | null> => {
