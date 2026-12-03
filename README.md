@@ -84,32 +84,52 @@ def verify_qr_token(token: str):
 ## 💻 Desarrollo e Instalación
 
 ### Requisitos previos
-* Python 3.10 o superior
-* Node.js 18.x o superior
-* Instancia de MySQL
+* Node.js 20 o superior
+* Python 3.12
+* MySQL 8.0.29 o superior
 
-### Backend Setup
-1. Navega al directorio del backend e instala las dependencias:
-```bash
-pip install -r requirements.txt
-```
-2. Configura las variables de entorno (`.env`) con tus credenciales de MySQL, Cloudinary y tu clave secreta de firma JWT.
-3. Ejecuta el script de semilla para poblar la base de datos con las imágenes optimizadas de Cloudinary:
-```bash
-python seed.py
-```
-4. Inicia el servidor asíncrono con Uvicorn:
-```bash
-uvicorn main:app --reload
+### Base de datos
+Crea la base de datos con soporte UTF-8:
+
+```sql
+CREATE DATABASE bienaldb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-### Frontend Setup
-1. Navega al directorio del frontend e instala los módulos de Node:
-```bash
+La base de datos usa triggers. Si el usuario de la aplicación no tiene privilegios de administrador, habilita su creación:
+
+```sql
+SET GLOBAL log_bin_trust_function_creators = 1;
+```
+
+O usa el usuario `root` en desarrollo local.
+
+### Backend
+```powershell
+cd backend
+uv venv venv --python 3.12
+.\venv\Scripts\Activate.ps1
+uv pip install -r requirements.txt
+Copy-Item .env.example .env
+# editar .env: DB_*, SECRET_KEY, SECRET_KEY_QR y CLOUDINARY_*
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Las migraciones y los datos semilla se aplican automáticamente al iniciar el backend. Ambas operaciones son idempotentes: se pueden ejecutar en cada arranque sin duplicar datos.
+
+### Frontend
+```powershell
+cd frontend
 npm install
-```
-2. Configura la URL del API local en tu entorno configurando la correspondiente variable de entorno.
-3. Ejecuta el servidor de desarrollo:
-```bash
+Copy-Item .env.example .env
+# editar .env: SECRET_KEY debe ser igual al SECRET_KEY del backend
 npm run dev
 ```
+
+El frontend queda disponible en <http://localhost:3000>.
+
+### Credenciales semilla
+* `admin@admin.com` / `admin`
+* `visualizador@qr.com` / `visualizador`
+* `prueba@hotmail.com` / `1234`
+
+El registro público siempre crea usuarios con rol `votante`.

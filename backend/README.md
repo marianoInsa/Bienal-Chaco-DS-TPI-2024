@@ -1,132 +1,108 @@
 # Backend con FastAPI
-Este repositorio contiene el backend desarrollado con FastAPI, una framework moderno y rápido para construir APIs en Python
-## Requisitos Previos
-* Python 3.8+
-* pip (Administrador de paquetes de Python)
 
-## Configuración del Entorno de Desarrollo
-Sigue los siguientes pasos para configurar tu entorno de desarrollo:
+Backend del sistema de gestión de la Bienal Internacional de Escultura del Chaco, desarrollado con FastAPI.
 
-### 1. Clona el repositorio y navega al directorio del proyecto
+## Requisitos previos
 
-```sh
-git clone https://github.com/FRRe-DS/2024-10-TPI.git
+* Python 3.12 (ver `.python-version`)
+* MySQL 8.0.29 o superior
+
+## Configuración del entorno de desarrollo
+
+### 1. Crear y activar el entorno virtual
+
+```powershell
 cd backend
+uv venv venv --python 3.12
+.\venv\Scripts\Activate.ps1
 ```
-### 2. Crea un entorno virtual
-Crea un entorno virtual en tu máquina local, que llamaremos `env-tpi`.
+
+En Linux/macOS:
 
 ```sh
-python -m venv env-tpi
+uv venv venv --python 3.12
+source venv/bin/activate
 ```
-### 3. Activa el entorno virtual
-**En Windows:**
-```sh
-env-tpi\Scripts\activate
-```
-**En Linux/MacOS:**
-``` sh
-source env-tpi/bin/activate
-```
+
 > [!NOTE]
-> Si encuentras un error relacionado con la ejecución de scripts en Windows, puedes solucionarlo ejecutando el siguiente comando en PowerShell:
+> Si Windows bloquea la activación del entorno, ejecuta una vez:
+> `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+
+### 2. Instalar las dependencias
 
 ```sh
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-Luego, intenta activar el entorno nuevamente.
-
-### 4. Instala las dependencias
-Una vez que el entorno virtual esté activado, instala todas las dependencias necesarias utilizando el archivo `requirements.txt`.
-
-```sh
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 ```
 
-### 5. Desactiva el entorno virtual
-Cuando termines de trabajar, puedes desactivar el entorno virtual usando el siguiente comando:
+### 3. Crear la base de datos
 
-```sh
-deactivate
-```
-## Creacion de la base de datos
-Antes de ejecutar los scripts de generación de datos, crea la base de datos llamada `bienaldb` en MySQL. Asegúrate de que esté configurada para soportar UTF-8:
 ```sql
 CREATE DATABASE bienaldb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-## Configuración de Variables de Entorno
-**Crea un archivo** `.env` **dentro de la carpeta backend** que contenga las variables necesarias para la conexión a la base de datos y la configuración de seguridad de la aplicación.
+La base de datos usa triggers. Si el usuario de la aplicación no tiene privilegios de administrador, habilita su creación:
 
-Para crear el archivo `.env` y agregar las variables, sigue estos pasos:
-* Navega hasta la carpeta `backend` en el proyecto.
-* Crea un archivo `.env` y agrega las siguientes variables de entorno, reemplazando los datos genéricos con tus valores específicos (por ejemplo, el usuario y contraseña de la base de datos).
+```sql
+SET GLOBAL log_bin_trust_function_creators = 1;
+```
+
+O usa el usuario `root` en desarrollo local.
+
+### 4. Configurar las variables de entorno
+
+Copia el archivo de ejemplo y completa los valores:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Variables documentadas en `.env.example`:
+
 ```plaintext
-DB_USER=tu_usuario
-DB_PASSWORD=tu_contraseña
-DB_HOST=localhost
+DB_USER=
+DB_PASSWORD=
+DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=bienaldb
-SECRET_KEY="593c5c8e64ea4650beaa810af3a36f82"
-ALGORITHM="HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES=30
+SECRET_KEY=
+SECRET_KEY_QR=
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
-[!NOTE]
-* `DB_USER` y `DB_PASSWORD`: Reemplaza estos con el nombre de usuario y la contraseña de tu base de datos.
-* `SECRET_KEY`, `ALGORITHM`, y `ACCESS_TOKEN_EXPIRE_MINUTES`: Son necesarios para la autenticación y seguridad del backend.
 
-## Gestión de Dependencias
-### Agregar una dependencia
-Para agregar una nueva dependencia al proyecto, puedes usar:
+* `DB_*`: conexión a MySQL.
+* `SECRET_KEY`: firma los JWT de sesión.
+* `SECRET_KEY_QR`: firma los tokens de los códigos QR dinámicos.
+* `ALGORITHM` y `ACCESS_TOKEN_EXPIRE_MINUTES`: algoritmo y vigencia de los tokens.
+* `CLOUDINARY_*`: almacenamiento de imágenes en Cloudinary.
+
+### 5. Ejecutar la aplicación
+
+```powershell
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Las migraciones y los datos semilla se aplican automáticamente al iniciar la aplicación (`lifespan`). Ambas operaciones son idempotentes.
+
+Documentación interactiva: <http://127.0.0.1:8000/docs>
+
+### Credenciales semilla
+
+* `admin@admin.com` / `admin`
+* `visualizador@qr.com` / `visualizador`
+* `prueba@hotmail.com` / `1234`
+
+El registro público siempre crea usuarios con rol `votante`.
+
+## Gestión de dependencias
+
+Instalar una dependencia nueva:
 
 ```sh
-pip install nombre_dependencia
-```
-### Eliminar una dependencia
-Para eliminar una dependencia existente:
-
-```sh
-pip uninstall nombre_dependencia
-```
-### Actualizar `requirements.txt`
-Si has agregado o eliminado dependencias, asegúrate de actualizar el archivo requirements.txt ejecutando:
-
-```sh
-pip freeze > requirements.txt
-```
-> [!NOTE]
-> Asegúrate de hacer esto antes de desactivar el entorno virtual.
-
-## Ejecución de la Aplicación
-### Iniciar la aplicación
-Para iniciar el servidor FastAPI, ejecuta:
-
-```sh
-uvicorn app.main:app
-```
-### Ejecución en modo de recarga automática
-Si deseas que la aplicación se recargue automáticamente al realizar cambios en el código:
-
-```sh
-uvicorn app.main:app --reload
-```
-### Especificar host y puerto
-Si necesitas que la aplicación escuche en un host o puerto específico:
-
-```sh
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8080
+uv pip install nombre_dependencia
 ```
 
-### Generación de Datos en la Base de Datos
-Puedes ejecutar scripts de generación de datos para poblar las tablas de la base de datos.
-
-### Ejecutar script de generación de datos
-Reemplaza `tablaGenerator` por el nombre del generador de la tabla correspondiente:
-
-```sh
-python -m app.seeds.generators.tablaGenerator
-```
-
-## Contribuciones
-Si deseas contribuir a este proyecto, por favor sigue los siguientes pasos:
-...
+Luego agrégala a `requirements.txt` con su versión fija (`==`).

@@ -1,0 +1,17 @@
+# Local MySQL data and SDD scratch files (never commit)
+.local/
+.superpowers/
+
+# Environment files
+.env
+*.env
+
+# Node
+node_modules/
+.next/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
