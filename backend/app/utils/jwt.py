@@ -13,14 +13,19 @@ ALGORITHM = getenv("ALGORITHM")
 ACCESS_TOKEN_EXPIRE_MINUTES = getenv("ACCESS_TOKEN_EXPIRE_MINUTES")
 
 
+def _access_token_minutes() -> int:
+    try:
+        return int(ACCESS_TOKEN_EXPIRE_MINUTES or 60)
+    except ValueError:
+        return 60
+
+
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.now() + expires_delta
     else:
-        expire = datetime.now() + timedelta(
-            minutes=int(ACCESS_TOKEN_EXPIRE_MINUTES or 60)
-        )
+        expire = datetime.now() + timedelta(minutes=_access_token_minutes())
     # jose encodes naive datetimes as if they were UTC; send an epoch instead
     to_encode.update({"exp": int(expire.timestamp())})
     encode_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)

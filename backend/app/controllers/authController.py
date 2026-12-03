@@ -36,6 +36,12 @@ class AuthController:
 
     def register(user: UserCreate, db: Session):
         respuesta = UserController.create_user(user, db)
-        access_token = create_access_token(data={"sub": user.correo})
+        access_token = create_access_token(
+            data={
+                "sub": user.correo,
+                "id": respuesta["user"]["id"],
+                "rol": respuesta["user"]["rol"],
+            }
+        )
         token_response = Token(access_token=access_token, token_type="bearer")
         return {**respuesta, "token": token_response}
