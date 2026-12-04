@@ -1,4 +1,4 @@
-FROM docker.io/library/node:20-alpine AS base
+FROM docker.io/library/node:22-alpine AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
