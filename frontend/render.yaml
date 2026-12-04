@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: nextjs
-    runtime: node
-    plan: free
-    autoDeploy: false
-    buildCommand: npm run build
-    startCommand: npm run start
