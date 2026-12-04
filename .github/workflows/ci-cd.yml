@@ -435,12 +435,26 @@ jobs:
             exit 1
           fi
 
-          OBRAS="$(curl -fsS --max-time 15 "${BACKEND_URL}/obras?page=1")"
+          OBRAS="$(curl -fsS --max-time 30 "${BACKEND_URL}/obras?page=1")"
           echo "$OBRAS" | jq -e '.items | type == "array"' >/dev/null
 
-          curl -fsS --max-time 15 -o /dev/null "${FRONTEND_URL}/"
-          curl -fsS --max-time 15 -o /dev/null "${FRONTEND_URL}/Esculturas"
-          curl -fsS --max-time 15 -o /dev/null "${FRONTEND_URL}/login"
+          FRONTEND_OK=0
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 30 -o /dev/null "${FRONTEND_URL}/login" 2>/dev/null; then
+              echo "Frontend ready on attempt $i"
+              FRONTEND_OK=1
+              break
+            fi
+            echo "Attempt $i/12: waiting for ${FRONTEND_URL}/login..."
+            sleep 5
+          done
+          if [[ "$FRONTEND_OK" -ne 1 ]]; then
+            echo "::error::Frontend readiness check failed at ${FRONTEND_URL}/login"
+            exit 1
+          fi
+
+          curl -fsS --max-time 30 -o /dev/null "${FRONTEND_URL}/"
+          curl -fsS --max-time 30 -o /dev/null "${FRONTEND_URL}/Esculturas"
           echo "All post-deploy HTTPS smoke checks passed."
 
       - name: Automatic rollback on failure
