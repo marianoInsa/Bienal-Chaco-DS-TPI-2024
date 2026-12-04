@@ -431,16 +431,6 @@ resource frontendApp 'Microsoft.App/containerApps@2024-03-01' = {
           ]
           probes: [
             {
-              type: 'Startup'
-              httpGet: {
-                path: '/health'
-                port: 8000
-              }
-              initialDelaySeconds: 10
-              periodSeconds: 10
-              failureThreshold: 24
-            }
-            {
               type: 'Readiness'
               httpGet: {
                 path: '/login'
