@@ -112,8 +112,8 @@ flowchart TD
 | D-03 | Fase 0 | Limpieza residual y lint/typecheck | Eliminar residuos y mantener `next lint` + `tsc` estrictos | Resuelta (Opción A) |
 | D-04 | Fase 1 | Organización de Dockerfiles | Multi-stage único (`dev` y `prod`) no-root por servicio | Resuelta (Opción A) |
 | D-05 | Fase 1 | Topología Frontend ↔ Backend | Comunicación directa Next.js → Backend HTTPS + `CORS_ORIGINS` acotado | Resuelta (Opción A) |
-| D-06 | Fase 2 | Test runners (Backend / Frontend) | `pytest` + `httpx` en backend y `Vitest` en frontend | Pendiente |
-| D-07 | Fase 2 | Cadencia de E2E y Regresión | Suite completa en cada PR a `main` (mientras dure < 5 min) | Pendiente |
+| D-06 | Fase 2 | Test runners (Backend / Frontend) | `pytest` + `httpx` en backend y `Vitest` en frontend | Resuelta (Opción A) |
+| D-07 | Fase 2 | Cadencia de E2E y Regresión | Suite completa en cada PR a `main` (mientras dure < 5 min) | Resuelta (Opción A) |
 | D-08 | Fase 3 | Modalidad y bloqueo Semgrep | Semgrep OSS + SARIF bloqueante en severidad `ERROR` | Pendiente |
 | D-09 | Fase 3 | Organización CI y SCA/Trivy | Workflow único condicional; diferir Trivy a iteración posterior | Pendiente |
 | D-10 | Fase 4 | Cómputo, IaC y visibilidad GHCR | Azure Container Apps (Consumption) + Bicep + GHCR público | Pendiente |
