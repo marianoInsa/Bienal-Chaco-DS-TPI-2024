@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.*
+.git
+.gitignore
+e2e
+playwright-report
+test-results
+blob-report
+coverage
+*.md

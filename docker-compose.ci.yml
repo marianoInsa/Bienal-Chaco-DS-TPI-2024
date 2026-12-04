@@ -1,0 +1,73 @@
+services:
+  mysql:
+    image: docker.io/library/mysql:8.4
+    command: ["--log-bin-trust-function-creators=1"]
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-ci_root_pass}"
+      MYSQL_DATABASE: "bienaldb"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  backend:
+    image: bienal-backend:ci
+    build:
+      context: ./backend
+      target: prod
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: "ci"
+      RUN_MIGRATIONS: "true"
+      RUN_SEEDS: "true"
+      DB_USER: "root"
+      DB_PASSWORD: "${MYSQL_ROOT_PASSWORD:-ci_root_pass}"
+      DB_HOST: "mysql"
+      DB_PORT: "3306"
+      DB_NAME: "bienaldb"
+      DB_SSL: "false"
+      CORS_ORIGINS: "http://localhost:3010,http://127.0.0.1:3010,http://frontend:3010"
+      SECRET_KEY: "${SECRET_KEY:-ci-test-secret-key}"
+      SECRET_KEY_QR: "${SECRET_KEY_QR:-ci-test-qr-secret-key}"
+      ALGORITHM: "HS256"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+      CLOUDINARY_CLOUD_NAME: "ci-cloud"
+      CLOUDINARY_API_KEY: "ci-key"
+      CLOUDINARY_API_SECRET: "ci-secret"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8000/health\", timeout=3)'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  frontend:
+    image: bienal-frontend:ci
+    build:
+      context: ./frontend
+      target: prod
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3010:3010"
+    environment:
+      PORT: "3010"
+      HOSTNAME: "0.0.0.0"
+      API_URL: "http://backend:8000"
+      NEXTAUTH_URL: "http://127.0.0.1:3010"
+      SECRET: "${NEXTAUTH_SECRET:-ci-nextauth-secret}"
+      SECRET_KEY: "${SECRET_KEY:-ci-test-secret-key}"
+      NEXT_PUBLIC_APP_URL: ""
+    healthcheck:
+      test: ["CMD-SHELL", "node -e 'fetch(\"http://127.0.0.1:3010/\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
