@@ -3,6 +3,9 @@ targetScope = 'resourceGroup'
 @description('Azure region for all resources')
 param location string = resourceGroup().location
 
+@description('Azure region for Azure Database for MySQL Flexible Server')
+param mysqlLocation string = location
+
 @description('Name prefix for resources')
 param prefix string = 'bienal'
 
@@ -149,13 +152,13 @@ resource ghaContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 
 resource mysqlServer 'Microsoft.DBforMySQL/flexibleServers@2023-12-30' = {
   name: '${prefix}-mysql-${uniqueString(resourceGroup().id)}'
-  location: location
+  location: mysqlLocation
   sku: {
     name: 'Standard_B1ms'
     tier: 'Burstable'
   }
   properties: {
-    version: '8.0.21'
+    version: '8.4'
     administratorLogin: mysqlAdminUser
     administratorLoginPassword: mysqlAdminPassword
     storage: {

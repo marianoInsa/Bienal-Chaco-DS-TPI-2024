@@ -1,6 +1,7 @@
 param(
   [string]$ResourceGroup = "rg-bienal-prod",
   [string]$Location = "brazilsouth",
+  [string]$MySqlLocation = "chilecentral",
   [string]$GitHubOwner = "marianoinsa",
   [string]$ImageTag = "latest",
   [string]$RunMigrations = "false",
@@ -74,6 +75,7 @@ $tmpParams = [System.IO.Path]::GetTempFileName()
 try {
   @{
     location            = @{ value = $Location }
+    mysqlLocation       = @{ value = $MySqlLocation }
     backendImage        = @{ value = $backendImage }
     frontendImage       = @{ value = $frontendImage }
     mysqlAdminPassword  = @{ value = $mysqlAdminPassword }
