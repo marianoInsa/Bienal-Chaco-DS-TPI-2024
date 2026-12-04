@@ -5,7 +5,7 @@ import unittest
 from datetime import timedelta
 
 # Asegurar que el backend esté en sys.path para importaciones
-BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
