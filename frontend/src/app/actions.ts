@@ -3,6 +3,7 @@
 import { EsculturaPaginatedResponse } from "@/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getApiUrl } from "@/lib/api";
 
 // Function to delete a cookie by its name
 export async function deleteCookie() {
@@ -13,7 +14,7 @@ export async function deleteCookie() {
 
 export const getEsculturasRandom = async (): Promise<string[]> => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/obras`;
+    const url = `${getApiUrl()}/obras`;
     const response = await fetch(url, {
       method: "GET",
       cache: "no-store",

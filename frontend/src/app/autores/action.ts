@@ -1,6 +1,7 @@
 "use server";
 import { Autor, AutorPaginatedResponse } from "@/types";
 import { getAuthHeaders } from "@/lib/auth";
+import { getApiUrl } from "@/lib/api";
 
 const handleResponse = async (response: Response) => {
   if (!response.ok) {
@@ -12,7 +13,7 @@ const handleResponse = async (response: Response) => {
 
 export const getAutores = async (pageNumber = 1) => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/autores?page=${pageNumber}`;
+    const url = `${getApiUrl()}/autores?page=${pageNumber}`;
     const response = await fetch(url);
     const data = (await handleResponse(response)).items as Autor[];
     return data;
@@ -25,7 +26,7 @@ export const getAutores = async (pageNumber = 1) => {
 
 export const createAutor = async (autor: Autor) => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/autores`;
+    const url = `${getApiUrl()}/autores`;
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -43,7 +44,7 @@ export const createAutor = async (autor: Autor) => {
 
 export const updateAutor = async (id: number, autor: Autor) => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/autores/${id}`;
+    const url = `${getApiUrl()}/autores/${id}`;
     const response = await fetch(url, {
       method: 'PATCH',
       headers: {
@@ -61,7 +62,7 @@ export const updateAutor = async (id: number, autor: Autor) => {
 
 export const deleteAutor = async (id: number) => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/autores/${id}`;
+    const url = `${getApiUrl()}/autores/${id}`;
     const response = await fetch(url, {
       method: 'DELETE',
       headers: await getAuthHeaders(),

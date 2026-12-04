@@ -2,11 +2,12 @@
 import { EsculturaPaginatedResponse } from "@/types";
 import { redirect } from "next/navigation";
 import { getSessionUser, getAuthHeaders } from "@/lib/auth";
+import { getApiUrl } from "@/lib/api";
 
 export const getEsculturas = async (
   pageNumber = 1,
 ): Promise<EsculturaPaginatedResponse> => {
-  const url = `${process.env.NEXT_PUBLIC_API}/obras?page=${pageNumber}`;
+  const url = `${getApiUrl()}/obras?page=${pageNumber}`;
   const response = await fetch(url, {
     method: "GET", // Cambiado a GET para mayor compatibilidad
     cache: "no-store", // Evitamos el caché
@@ -23,7 +24,7 @@ export const getEsculturas = async (
 };
 
 export const getQRToken = async (obraId: number) => {
-  const url = `${process.env.NEXT_PUBLIC_API}/qr?obra_id=${obraId}`;
+  const url = `${getApiUrl()}/qr?obra_id=${obraId}`;
   const response = await fetch(url, {
     headers: await getAuthHeaders(),
     cache: "no-store",
@@ -45,7 +46,7 @@ export const getVote = async (
     if (!user) {
       return null;
     }
-    const url = `${process.env.NEXT_PUBLIC_API}/votos/${user.id}/${esculturaId}`;
+    const url = `${getApiUrl()}/votos/${user.id}/${esculturaId}`;
     const response = await fetch(url, {
       headers: await getAuthHeaders(),
     });
@@ -82,7 +83,7 @@ export const postVote = async (
   }
 
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/votos`;
+    const url = `${getApiUrl()}/votos`;
     const body: Record<string, unknown> = {
       usuario_id: user.id,
       obra_id: esculturaId,

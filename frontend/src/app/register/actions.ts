@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { getApiUrl } from "@/lib/api";
 
 function sanitizeNext(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
@@ -25,7 +26,7 @@ export async function handleRegister(
     rol: "votante",
   };
 
-  const endpoint = `${process.env.NEXT_PUBLIC_API}/register`;
+  const endpoint = `${getApiUrl()}/register`;
 
   let accessToken: string | undefined;
 

@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { getApiUrl } from "@/lib/api";
 
 export const handleGoogleLogin = async () => {
   try {
@@ -22,7 +23,7 @@ export async function handleLogin(
   const correo = data.get("correo");
   const contrasenia_hasheada = data.get("contrasenia_hasheada");
 
-  const endpoint = `${process.env.NEXT_PUBLIC_API}/login`;
+  const endpoint = `${getApiUrl()}/login`;
   let accessToken: string | undefined;
   let rol: string | undefined;
 

@@ -1,6 +1,7 @@
 "use server";
 import { Eventos } from "@/types";
 import { getAuthHeaders } from "@/lib/auth";
+import { getApiUrl } from "@/lib/api";
 
 const handleResponse = async (response: Response) => {
   if (!response.ok) {
@@ -12,7 +13,7 @@ const handleResponse = async (response: Response) => {
 
 export const getEventos = async (pageNumber = 1) => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/eventos?page=${pageNumber}`;
+    const url = `${getApiUrl()}/eventos?page=${pageNumber}`;
     const response = await fetch(url)
     const data = (await handleResponse(response)).items as Eventos[];
     return data;
@@ -23,7 +24,7 @@ export const getEventos = async (pageNumber = 1) => {
 };
 export const createEvento = async (evento: Eventos) => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/eventos`;
+    const url = `${getApiUrl()}/eventos`;
     const response = await fetch(url, {
       method: "POST",
       headers: {

@@ -1,9 +1,10 @@
 "use server";
 import { Autor, AutorPaginatedResponse, EsculturaPaginatedResponse } from "@/types";
+import { getApiUrl } from "@/lib/api";
 
 export async function getEventoByEdicion(edicion: string) {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API}/eventos/${edicion}`, {
+    const response = await fetch(`${getApiUrl()}/eventos/${edicion}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -25,7 +26,7 @@ export async function getEventoByEdicion(edicion: string) {
 
 export const getEsculturasRandom = async (): Promise<string[]> => {
     try {
-      const url = `${process.env.NEXT_PUBLIC_API}/obras`;
+      const url = `${getApiUrl()}/obras`;
       const response = await fetch(url, {
         method: "GET",
         cache: "no-store",
@@ -58,7 +59,7 @@ export const getEsculturasRandom = async (): Promise<string[]> => {
   
   export const getRandomAutores = async (pageNumber = 1) => {
     try {
-      const url = `${process.env.NEXT_PUBLIC_API}/autores`;
+      const url = `${getApiUrl()}/autores`;
       const response = await fetch(url);
       const data = (await handleResponse(response)) as AutorPaginatedResponse;
       const selectedAutores = data.items.sort(() => Math.random() - 0.5).slice(0, 3);
