@@ -2,6 +2,7 @@
 "use server";
 import { Escultura } from "@/types";
 import { getSessionUser, getAuthHeaders } from "@/lib/auth";
+import { getApiUrl } from "@/lib/api";
 
 export async function getUser() {
   return getSessionUser();
@@ -9,7 +10,7 @@ export async function getUser() {
 
 export const getEsculturaId = async (id: string) => {
   try {
-    const url = `${process.env.NEXT_PUBLIC_API}/obras/${id}`;
+    const url = `${getApiUrl()}/obras/${id}`;
     const response = await fetch(url);
     const data = (await response.json()) as Escultura;
     return data;
@@ -20,7 +21,7 @@ export const getEsculturaId = async (id: string) => {
 };
 
 export const isValidQRToken = async (token: string, obraId: string) => {
-  const url = `${process.env.NEXT_PUBLIC_API}/qr/verify?token=${encodeURIComponent(token)}&obra_id=${encodeURIComponent(obraId)}`;
+  const url = `${getApiUrl()}/qr/verify?token=${encodeURIComponent(token)}&obra_id=${encodeURIComponent(obraId)}`;
   const response = await fetch(url, { cache: "no-store" });
   if (!response?.ok) {
     // Invalid/forged QR token: treat as expired, never as valid.
@@ -37,7 +38,7 @@ export const getVote = async (esculturaId: number) => {
     if (!user) {
       return null;
     }
-    const url = `${process.env.NEXT_PUBLIC_API}/votos/${user.id}/${esculturaId}`;
+    const url = `${getApiUrl()}/votos/${user.id}/${esculturaId}`;
     const response = await fetch(url, {
       headers: await getAuthHeaders(),
     });
