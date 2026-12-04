@@ -114,9 +114,9 @@ flowchart TD
 | D-05 | Fase 1 | Topología Frontend ↔ Backend | Comunicación directa Next.js → Backend HTTPS + `CORS_ORIGINS` acotado | Resuelta (Opción A) |
 | D-06 | Fase 2 | Test runners (Backend / Frontend) | `pytest` + `httpx` en backend y `Vitest` en frontend | Resuelta (Opción A) |
 | D-07 | Fase 2 | Cadencia de E2E y Regresión | Suite completa en cada PR a `main` (mientras dure < 5 min) | Resuelta (Opción A) |
-| D-08 | Fase 3 | Modalidad y bloqueo Semgrep | Semgrep OSS + SARIF bloqueante en severidad `ERROR` | Pendiente |
-| D-09 | Fase 3 | Organización CI y SCA/Trivy | Workflow único condicional; diferir Trivy a iteración posterior | Pendiente |
-| D-10 | Fase 4 | Cómputo, IaC y visibilidad GHCR | Azure Container Apps (Consumption) + Bicep + GHCR público | Pendiente |
-| D-11 | Fase 4 | Base de datos en producción | Azure Database for MySQL – Flexible Server (`Standard_B1ms`, TLS) | Pendiente |
-| D-12 | Fase 4 | Secretos y sizing inicial Azure | ACA Secrets nativos; `brazilsouth`, `0.25 vCPU / 0.5 GiB` | Pendiente |
-| D-13 | Fase 5 | Entornos, rollout y rollback | Entorno único `Production`, tag `sha-<7>` y rollback automático | Pendiente |
+| D-08 | Fase 3 | Modalidad y bloqueo Semgrep | Semgrep OSS + SARIF bloqueante en severidad `ERROR` | Resuelta (Opción A) |
+| D-09 | Fase 3 | Organización CI y SCA/Trivy | Workflow único condicional; diferir Trivy a iteración posterior | Resuelta (Opción A) |
+| D-10 | Fase 4 | Cómputo, IaC y visibilidad GHCR | Azure Container Apps (Consumption) + Bicep + GHCR público | Resuelta (Opción A) |
+| D-11 | Fase 4 | Base de datos en producción | Azure Database for MySQL – Flexible Server (`Standard_B1ms`, TLS) | Resuelta (Opción A) |
+| D-12 | Fase 4 | Secretos y sizing inicial Azure | ACA Secrets nativos; `brazilsouth`, `0.25 vCPU / 0.5 GiB` | Resuelta (Opción A) |
+| D-13 | Fase 5 | Entornos, rollout y rollback | Entorno único `Production`, tag `sha-<7>` y rollback automático | Resuelta (Opción A) |
