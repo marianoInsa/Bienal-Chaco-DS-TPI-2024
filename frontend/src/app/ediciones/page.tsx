@@ -16,6 +16,8 @@ export default function EdicionesPage() {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [autores, setAutores] = useState<Autor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadedEdicion, setLoadedEdicion] = useState<string | null>(null);
+  const isPending = isLoading || loadedEdicion !== edicion;
 
   const imagenes = [
     '/parque2DeFebrero/imagen1.jpg',
@@ -72,7 +74,10 @@ export default function EdicionesPage() {
           console.error("Error al cargar los datos:", error);
         }
       } finally {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+          setLoadedEdicion(edicion);
+        }
       }
     };
 
@@ -87,7 +92,7 @@ export default function EdicionesPage() {
   return (
     <main className="min-h-screen">
       <p role="status" aria-live="polite" className="sr-only">
-        {isLoading ? "Cargando contenido..." : ""}
+        {isPending ? "Cargando contenido..." : ""}
       </p>
       {/* Carrusel y titulo */}
       <section className="relative min-h-screen flex flex-col items-center justify-center">
@@ -106,7 +111,7 @@ export default function EdicionesPage() {
         
         {/* Contenido */}
         <div className="relative z-10 container mx-auto px-4 text-white pt-8">
-            {isLoading && edicion ? (
+            {isPending && edicion ? (
               <Skeleton className="h-14 w-2/3 mx-auto" />
             ) : (
               <h1 className="text-6xl font-bold text-center underline">
@@ -116,10 +121,10 @@ export default function EdicionesPage() {
             
             {/* Carrusel */}
             <div className="w-full">
-            {imageUrls.length > 0 ? (
-              <ImageCarousel images={imageUrls} />
-            ) : isLoading ? (
+            {isPending ? (
               <CarouselSkeleton />
+            ) : imageUrls.length > 0 ? (
+              <ImageCarousel images={imageUrls} />
             ) : null}
             </div>
         </div>
@@ -129,9 +134,9 @@ export default function EdicionesPage() {
       <section className="container mx-auto">
         <div className="text-center py-8 bg-black">
             <h2 className="text-4xl font-bold text-white mb-4 underline ">
-            {evento ? evento.tematica : isLoading ? "Cargando temática..." : "Temática no disponible"}
+            {isPending ? "Cargando temática..." : evento ? evento.tematica : "Temática no disponible"}
             </h2>
-            {isLoading && edicion ? (
+            {isPending && edicion ? (
               <div className="max-w-4xl mx-auto space-y-2" aria-hidden="true" aria-busy="true">
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-full" />
@@ -143,7 +148,7 @@ export default function EdicionesPage() {
                 ? evento.descripcion
                 : edicion
                   ? "Información no disponible para esta edición."
-                  : "Cargando descripción..."}
+                  : "Seleccioná una edición para ver su información."}
               </p>
             )}
         </div>
@@ -155,7 +160,7 @@ export default function EdicionesPage() {
             <div className="text-center mb-2">
                 <span className="text-2xl font-bold text-red-500">🥈 Puesto</span>
             </div>
-            {isLoading ? <AuthorCardSkeleton /> : autores[1] ? <AutorCard autor={autores[1]} /> : null}
+            {isPending ? <AuthorCardSkeleton /> : autores[1] ? <AutorCard autor={autores[1]} /> : null}
             </div>
 
             {/* 1er Puesto - Más alto */}
@@ -163,7 +168,7 @@ export default function EdicionesPage() {
             <div className="text-center mb-2">
                 <span className="text-2xl font-bold text-red-500">🥇 Puesto</span>
             </div>
-            {isLoading ? <AuthorCardSkeleton /> : autores[0] ? <AutorCard autor={autores[0]} /> : null}
+            {isPending ? <AuthorCardSkeleton /> : autores[0] ? <AutorCard autor={autores[0]} /> : null}
             </div>
 
             {/* 3er Puesto */}
@@ -171,7 +176,7 @@ export default function EdicionesPage() {
             <div className="text-center mb-2">
                 <span className="text-2xl font-bold text-black">🥉 Puesto</span>
             </div>
-            {isLoading ? <AuthorCardSkeleton /> : autores[2] ? <AutorCard autor={autores[2]} /> : null}
+            {isPending ? <AuthorCardSkeleton /> : autores[2] ? <AutorCard autor={autores[2]} /> : null}
             </div>
         </div>
         </section>
