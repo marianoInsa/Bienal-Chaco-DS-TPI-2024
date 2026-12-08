@@ -1,6 +1,7 @@
 import { Escultura, Usuario } from "@/types";
 import { useState } from "react";
 import QRCode from "./qrCode";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 
 interface ModalProps {
   isModalOpen: boolean;
@@ -47,7 +48,7 @@ export default function Modal({
           {/* Contenedor de imagen con navegación */}
           <div className="w-full md:w-1/2 h-[35dvh] md:h-auto md:flex-1 md:self-stretch flex-shrink-0 bg-gray-100 relative group">
             <img
-              src={escultura.imagenes[currentImageIndex].url}
+              src={cloudinaryUrl(escultura.imagenes[currentImageIndex].url, 1200)}
               alt={escultura.nombre_obra}
               className="w-full h-full object-contain"
             />
