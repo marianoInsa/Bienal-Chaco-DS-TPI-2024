@@ -9,7 +9,7 @@ export async function getEventoByEdicion(edicion: string) {
       headers: {
         "Content-Type": "application/json",
       },
-      cache: "no-store",
+      next: { revalidate: 300 },
     });
 
     if (!response.ok) {
@@ -26,10 +26,10 @@ export async function getEventoByEdicion(edicion: string) {
 
 export const getEsculturasRandom = async (): Promise<string[]> => {
     try {
-      const url = `${getApiUrl()}/obras`;
+      const url = `${getApiUrl()}/obras?size=20`;
       const response = await fetch(url, {
         method: "GET",
-        cache: "no-store",
+        next: { revalidate: 300 },
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
@@ -59,11 +59,10 @@ export const getEsculturasRandom = async (): Promise<string[]> => {
   
   export const getRandomAutores = async (pageNumber = 1) => {
     try {
-      const url = `${getApiUrl()}/autores`;
-      const response = await fetch(url);
+      const url = `${getApiUrl()}/autores?size=30`;
+      const response = await fetch(url, { next: { revalidate: 300 } });
       const data = (await handleResponse(response)) as AutorPaginatedResponse;
       const selectedAutores = data.items.sort(() => Math.random() - 0.5).slice(0, 3);
-      console.log(selectedAutores);
       return selectedAutores;
     } catch (error) {
       console.error(error);

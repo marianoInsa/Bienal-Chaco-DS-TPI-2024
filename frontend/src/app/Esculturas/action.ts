@@ -7,10 +7,10 @@ import { getApiUrl } from "@/lib/api";
 export const getEsculturas = async (
   pageNumber = 1,
 ): Promise<EsculturaPaginatedResponse> => {
-  const url = `${getApiUrl()}/obras?page=${pageNumber}`;
+  const url = `${getApiUrl()}/obras?page=${pageNumber}&size=50`;
   const response = await fetch(url, {
     method: "GET", // Cambiado a GET para mayor compatibilidad
-    cache: "no-store", // Evitamos el caché
+    next: { revalidate: 300 },
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",

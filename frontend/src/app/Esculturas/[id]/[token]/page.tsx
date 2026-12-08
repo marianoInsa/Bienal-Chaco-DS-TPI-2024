@@ -1,6 +1,7 @@
-"use server";
 import { getEsculturaId, getVote, isValidQRToken } from "./action";
 import ObraCard from "./obraCard";
+
+export const dynamic = "force-dynamic";
 
 export default async function EsculturaId({
   params,

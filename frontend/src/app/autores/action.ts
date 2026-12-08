@@ -14,7 +14,7 @@ const handleResponse = async (response: Response) => {
 export const getAutores = async (pageNumber = 1) => {
   try {
     const url = `${getApiUrl()}/autores?page=${pageNumber}`;
-    const response = await fetch(url);
+    const response = await fetch(url, { next: { revalidate: 300 } });
     const data = (await handleResponse(response)).items as Autor[];
     return data;
   } catch (error) {

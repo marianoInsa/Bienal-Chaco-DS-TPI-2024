@@ -14,10 +14,10 @@ export async function deleteCookie() {
 
 export const getEsculturasRandom = async (): Promise<string[]> => {
   try {
-    const url = `${getApiUrl()}/obras`;
+    const url = `${getApiUrl()}/obras?size=20`;
     const response = await fetch(url, {
       method: "GET",
-      cache: "no-store",
+      next: { revalidate: 300 },
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
@@ -29,8 +29,11 @@ export const getEsculturasRandom = async (): Promise<string[]> => {
     }
       const data: EsculturaPaginatedResponse = await response.json();
       const imageUrls = data.items.flatMap(obra => obra.imagenes.map(imagen => imagen.url));
-      const shuffledUrls = imageUrls.sort(() => Math.random() - 0.5);
-      return shuffledUrls.slice(0, 20);  
+      for (let i = imageUrls.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [imageUrls[i], imageUrls[j]] = [imageUrls[j], imageUrls[i]];
+      }
+      return imageUrls.slice(0, 20);
   } catch (error) {
     console.error("Error al obtener las esculturas:", error);
     throw error;
