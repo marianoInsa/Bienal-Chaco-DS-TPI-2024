@@ -8,11 +8,11 @@ from app.config.db import get_db
 contact = APIRouter()
 
 @contact.get("/contactos",tags = ["contactos"])
-def get_contacts(db: Session = Depends(get_db)):
+def get_contacts(db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return ContactController.get_contacts(db)
 
 @contact.get("/contactos/{id}",tags = ["contactos"])
-def get_contact_by_id(id: int, db: Session = Depends(get_db)):
+def get_contact_by_id(id: int, db: Session = Depends(get_db), _: dict = Depends(require_admin)):
     return ContactController.get_contact_by_id(id, db)
 
 @contact.post("/contactos",tags = ["contactos"])

@@ -74,7 +74,7 @@ export default function FiveStarRating({ esculturaId, votoUsuario, qrToken }: Fi
           className={`px-6 py-2 rounded-lg transition-colors ${
             selectedRating === 0 
               ? 'bg-gray-200 text-gray-500'
-              : 'bg-blue-500 text-white hover:bg-blue-600'
+              : 'bg-blue-600 text-white hover:bg-blue-700'
           }`}
         >
           Votar

@@ -22,7 +22,8 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload
 FROM base AS prod
 COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH" \
-    APP_ENV=production
+    APP_ENV=production \
+    RUN_MIGRATIONS=true
 COPY --chown=appuser:app app ./app
 USER appuser
 EXPOSE 8000

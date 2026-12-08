@@ -14,7 +14,7 @@ function SubmitButton({
     <button
       disabled={pending || disabled}
       type="submit"
-      className="disabled:bg-gray-400 bg-blue-500 text-white p-2 rounded"
+      className="disabled:bg-gray-400 bg-blue-600 text-white p-2 rounded"
     >
       {pending ? "Registrando…" : "Registrarse"}
     </button>
@@ -63,6 +63,7 @@ export default function RegisterForm({ next }: { next: string }) {
             type="text"
             placeholder="Nombre"
             name="nombre"
+            autoComplete="given-name"
             className="border p-2 rounded"
             required
           />
@@ -70,6 +71,7 @@ export default function RegisterForm({ next }: { next: string }) {
             type="text"
             placeholder="Apellido"
             name="apellido"
+            autoComplete="family-name"
             className="border p-2 rounded"
             required
           />
@@ -77,6 +79,7 @@ export default function RegisterForm({ next }: { next: string }) {
             type="email"
             placeholder="Email"
             name="correo"
+            autoComplete="email"
             className="border p-2 rounded"
             required
           />
@@ -84,6 +87,8 @@ export default function RegisterForm({ next }: { next: string }) {
             type="password"
             placeholder="Contraseña"
             name="contrasenia_hasheada"
+            autoComplete="new-password"
+            minLength={8}
             className={`border p-2 rounded transition-colors ${getBorderColor("password")}`}
             value={password}
             onChange={handlePasswordChange}
@@ -92,13 +97,15 @@ export default function RegisterForm({ next }: { next: string }) {
           <input
             type="password"
             placeholder="Confirmar contraseña"
+            autoComplete="new-password"
+            minLength={8}
             className={`border p-2 rounded transition-colors ${getBorderColor("confirm")}`}
             value={confirmPassword}
             onChange={handleConfirmPasswordChange}
             required
           />
           {passwordsMatch === false && (
-            <p className="text-red-500 text-sm">
+            <p className="text-red-600 text-sm">
               Las contraseñas no coinciden
             </p>
           )}
@@ -115,7 +122,7 @@ export default function RegisterForm({ next }: { next: string }) {
               ? `/login?next=${encodeURIComponent(next)}`
               : "/login"
           }
-          className="mt-4 text-blue-500 underline block"
+          className="mt-4 text-blue-600 underline block"
         >
           Volver a Login
         </Link>

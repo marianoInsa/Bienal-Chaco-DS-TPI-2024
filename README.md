@@ -81,77 +81,64 @@ def verify_qr_token(token: str):
 
 ---
 
-## 💻 Desarrollo e Instalación
+## 💻 Desarrollo local
 
-### Requisitos previos
-* Node.js 20 o superior
-* Python 3.12
-* MySQL 8.0.29 o superior
+### Requisito
 
-### Base de datos
-Crea la base de datos con soporte UTF-8:
+- Docker con Compose v2.
 
-```sql
-CREATE DATABASE bienaldb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+No hace falta instalar MySQL, Python ni Node en el host, ni crear un entorno virtual, ni editar archivos `.env`.
+
+### Arranque
+
+```sh
+docker compose up --build
 ```
 
-La base de datos usa triggers. Si el usuario de la aplicación no tiene privilegios de administrador, habilita su creación:
+La primera ejecución compila las imágenes y tarda unos minutos. Las siguientes son inmediatas.
 
-```sql
-SET GLOBAL log_bin_trust_function_creators = 1;
+Una vez arriba:
+
+- Frontend: <http://localhost:3010>
+- API: <http://127.0.0.1:8000>
+- Swagger: <http://127.0.0.1:8000/docs>
+- MySQL: `127.0.0.1:3307` (solo para inspección local)
+
+Compose levanta MySQL 8.4, aplica migraciones y carga los datos semilla de forma automática. No hay pasos manuales de base de datos.
+
+### Credenciales semilla
+
+- `admin@admin.com` / `admin`
+- `visualizador@qr.com` / `visualizador`
+- `prueba@hotmail.com` / `1234`
+
+El registro público siempre crea usuarios con rol `votante`.
+
+### Comandos útiles
+
+```sh
+# Ver logs
+docker compose logs -f
+
+# Bajar los servicios
+docker compose down
+
+# Borrar también la base de datos y volver a sembrar
+docker compose down -v
+docker compose up --build
+
+# Reconstruir después de cambiar package.json o requirements.txt
+docker compose up --build
 ```
 
-O usa el usuario `root` en desarrollo local.
+Los secretos del compose son solo para desarrollo. En producción se configuran por variables de entorno y los seeds quedan apagados.
 
-### Backend
-```powershell
-cd backend
-uv venv venv --python 3.12
-.\venv\Scripts\Activate.ps1
-uv pip install -r requirements.txt
-Copy-Item .env.example .env
-# editar .env: DB_*, SECRET_KEY, SECRET_KEY_QR y CLOUDINARY_*
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Las migraciones y los datos semilla se aplican automáticamente al iniciar el backend. Ambas operaciones son idempotentes: se pueden ejecutar en cada arranque sin duplicar datos.
-
-### Frontend
-```powershell
-cd frontend
-npm install
-Copy-Item .env.example .env
-# editar .env: SECRET_KEY debe ser igual al SECRET_KEY del backend
-npm run dev -- -H 0.0.0.0 -p 3010
-```
-
-El frontend queda disponible en `http://localhost:3010`. Se usa el puerto **3010** porque el 3000 puede estar ocupado por otros servicios (en esta máquina lo usa `wslrelay`).
-
-#### Variable `NEXT_PUBLIC_APP_URL`
-
-Define la URL pública que se codifica en los QR. Si está vacía, el frontend usa `window.location.origin`. Para pruebas en LAN, conviene fijarla:
-
-```env
-NEXT_PUBLIC_APP_URL=http://192.168.100.11:3010
-```
-
-Sin barra final. Debe ser accesible desde el celular.
-
-#### Probar QR desde el celular
+### Probar QR desde el celular
 
 1. PC y celular en la misma red Wi-Fi.
-2. Abrir el frontend en la PC con `http://<IP-LAN>:3010` (ej. `http://192.168.100.11:3010`), no `localhost`.
+2. Abrir el frontend con la IP de la PC, por ejemplo `http://192.168.100.11:3010`, no `localhost`.
 3. Permitir el puerto 3010 en el firewall de Windows (requiere admin):
    ```powershell
    New-NetFirewallRule -DisplayName "Bienal frontend 3010" -Direction Inbound -Protocol TCP -LocalPort 3010 -Action Allow
    ```
 4. El QR debe contener `http://<IP-LAN>:3010/Esculturas/<id>/<token>`, nunca `localhost`.
-
-> **Advertencia:** no ejecutar `next build` con `next dev` corriendo; reemplaza la carpeta `.next` y produce 404 de chunks. Reiniciar el dev server después del build.
-
-### Credenciales semilla
-* `admin@admin.com` / `admin`
-* `visualizador@qr.com` / `visualizador`
-* `prueba@hotmail.com` / `1234`
-
-El registro público siempre crea usuarios con rol `votante`.

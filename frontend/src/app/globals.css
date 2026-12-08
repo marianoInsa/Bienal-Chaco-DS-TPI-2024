@@ -109,13 +109,6 @@ model-viewer {
     @apply bg-background text-foreground;
   }
 }
-@font-face {
-  font-family: 'Britannic';
-  src: url('/fonts/britannic.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
 body::-webkit-scrollbar,
 *::-webkit-scrollbar {
   display: none;

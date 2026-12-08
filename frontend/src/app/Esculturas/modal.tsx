@@ -1,4 +1,5 @@
 import { Escultura, Usuario } from "@/types";
+import Image from "next/image";
 import { useState } from "react";
 import QRCode from "./qrCode";
 import { cloudinaryUrl } from "@/lib/cloudinary";
@@ -41,16 +42,27 @@ export default function Modal({
           className="absolute top-4 right-4 text-gray-700 hover:text-black z-10"
           aria-label="Cerrar"
         >
-          <span className="text-2xl">✕</span>
+          <svg
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
 
         <div className="flex flex-col md:flex-row flex-grow min-h-0">
           {/* Contenedor de imagen con navegación */}
           <div className="w-full md:w-1/2 h-[35dvh] md:h-auto md:flex-1 md:self-stretch flex-shrink-0 bg-gray-100 relative group">
-            <img
+            <Image
               src={cloudinaryUrl(escultura.imagenes[currentImageIndex].url, 1200)}
               alt={escultura.nombre_obra}
-              className="w-full h-full object-contain"
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-contain"
             />
 
             {/* Flechas de navegación */}

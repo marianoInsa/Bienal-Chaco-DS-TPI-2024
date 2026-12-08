@@ -2,13 +2,24 @@ from datetime import datetime
 
 from app.models.usersModel import UserModel
 from app.dtos.usersDto import UserCreate, UserUpdate
+from app.controllers.obrasController import ObraController
+from app.models.votosModel import VotosModel
 from fastapi import HTTPException, status
 from passlib.context import CryptContext
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 
 class UserController:
+
+    @staticmethod
+    def lock_user(id: int, db: Session):
+        db.execute(
+            select(UserModel.id)
+            .where(UserModel.id == id)
+            .with_for_update()
+        )
 
     def get_users(db: Session):
         return db.query(UserModel).filter(UserModel.deleted_at == None).all()
@@ -62,13 +73,42 @@ class UserController:
         return {'ok': True, 'mensaje': 'Actualización del Usuario correcta'}
 
     def delete_user(id: int, db: Session):
+        # orden global de locks: usuario -> obras
+        UserController.lock_user(id, db)
         user = db.query(UserModel).filter(UserModel.id == id).one_or_none()
         if user is None:
             raise HTTPException(status_code=404, detail="Usuario no encontrado")
         elif user.deleted_at is not None:
             raise HTTPException(status_code=404, detail="Usuario eliminado de forma lógica")
-        
+
+        obra_ids = [
+            row[0]
+            for row in db.query(VotosModel.obra_id)
+            .filter(
+                VotosModel.usuario_id == id,
+                VotosModel.deleted_at.is_(None),
+            )
+            .distinct()
+            .all()
+        ]
+        obra_ids.sort()
+        for obra_id in obra_ids:
+            ObraController.lock_obra(obra_id, db)
+
         user.deleted_at = datetime.now()
+        if obra_ids:
+            db.query(VotosModel).filter(
+                VotosModel.usuario_id == id,
+                VotosModel.obra_id.in_(obra_ids),
+                VotosModel.deleted_at.is_(None),
+            ).update(
+                {VotosModel.deleted_at: datetime.now()},
+                synchronize_session=False,
+            )
+        obra_ids.sort()
+        db.flush()
+        for obra_id in obra_ids:
+            ObraController.recalcular_agregados(obra_id, db)
         db.commit()
         return {'ok': True, 'mensaje': 'Borrado lógico del Usuario correcto'}
 

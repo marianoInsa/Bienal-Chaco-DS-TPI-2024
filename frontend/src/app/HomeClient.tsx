@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { ImageCarousel } from "@/components/carrusel/imageCarousel";
 import { ModelSkeleton } from "@/components/skeletons/ContentSkeletons";
 
@@ -11,9 +12,10 @@ const Model = dynamic(() => import("@/components/Model"), {
 
 interface HomeClientProps {
   initialImages: string[];
+  edition: number | null;
 }
 
-export default function HomeClient({ initialImages }: HomeClientProps) {
+export default function HomeClient({ initialImages, edition }: HomeClientProps) {
   return (
     <div className="w-full h-screen overflow-hidden">
       <div className="w-full h-screen overflow-y-scroll snap-y snap-proximity scrollbar-none scroll-smooth">
@@ -22,12 +24,12 @@ export default function HomeClient({ initialImages }: HomeClientProps) {
         <div className="min-h-screen w-full flex flex-col lg:flex-row items-center justify-center snap-start moving-background px-4 py-8">
           {/* Texto de la Bienal */}
          <div className="text-center lg:text-left mb-6 lg:mb-0 lg:mr-8">
-          <h3 className="text-4xl sm:text-5xl md:text-6xl font-bold font-libre mb-[-1rem] bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+          <h3 className="text-4xl sm:text-5xl md:text-6xl font-bold font-libre mb-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
             <span>Bienal del </span>
             <span className="italic">Chaco</span>
           </h3>
            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-libre bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-             2024
+              {edition ?? "Escultura"}
             </h1>
          </div>
 
@@ -105,31 +107,31 @@ export default function HomeClient({ initialImages }: HomeClientProps) {
       {/* Cuarta sección - Imagen sin interrupción visual */}
         <div className="w-full bg-black flex justify-center items-center py-12">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 max-w-6xl">
-            <img src="/ediciones/1988.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={191} height={264} />
-            <img src="/ediciones/1989.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1990.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1991.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1992.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1993.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1994.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1995.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1996.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1997.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1998.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/1999.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2000.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2002.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2004.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2006.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2008.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2010.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2012.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2014.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2016.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2018.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2020.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2022.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={520} height={720} />
-            <img src="/ediciones/2024.webp" alt="Posters Bienal del Chaco" className="object-contain w-full h-auto" loading="lazy" decoding="async" width={299} height={377} />
+            <Image src="/ediciones/1988.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={191} height={264} />
+            <Image src="/ediciones/1989.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1990.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1991.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1992.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1993.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1994.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1995.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1996.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1997.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1998.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/1999.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2000.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2002.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2004.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2006.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2008.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2010.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2012.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2014.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2016.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2018.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2020.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2022.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={520} height={720} />
+            <Image src="/ediciones/2024.webp" alt="Afiche histórico de la Bienal del Chaco" className="object-contain w-full h-auto" width={299} height={377} />
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 
@@ -113,19 +114,19 @@ export const columns: ColumnDef<Escultura>[] = [
               <DialogHeader>
                 <DialogTitle>Escultura {row.original.nombre_obra}</DialogTitle>
               </DialogHeader>
-              <div className="flex justify-center">
-                <img
-                  src={
-                    row.original.imagenes[0]?.url
-                      ? cloudinaryUrl(row.original.imagenes[0].url, 200)
-                      : undefined
-                  }
-                  alt="Detalle de imagen"
-                  className="max-w-full max-h-96"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+              {row.original.imagenes[0]?.url ? (
+                <div className="relative flex h-96 w-full justify-center">
+                  <Image
+                    src={cloudinaryUrl(row.original.imagenes[0].url, 200)}
+                    alt={`Imagen de ${row.original.nombre_obra}`}
+                    fill
+                    sizes="(min-width: 768px) 60vw, 100vw"
+                    className="object-contain"
+                  />
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Sin imagen</p>
+              )}
               <DialogFooter>
                 <Button variant="ghost">Cerrar</Button>
               </DialogFooter>

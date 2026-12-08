@@ -13,14 +13,22 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 class AuthController:
 
     def login(user: UserLogin, db: Session):
-        user_b = db.query(UserModel).filter(UserModel.correo == user.correo).first()
+        user_b = (
+            db.query(UserModel)
+            .filter(
+                UserModel.correo == user.correo,
+                UserModel.deleted_at.is_(None),
+            )
+            .first()
+        )
         if not user_b:
-            raise HTTPException(status_code=404, detail="Usuario no encontrado")
+            pwd_context.dummy_verify()
+            raise HTTPException(status_code=401, detail="Credenciales inválidas")
         verif = pwd_context.verify(
             user.contrasenia_hasheada, user_b.contrasenia_hasheada
         )
         if not verif:
-            raise HTTPException(status_code=401, detail="Credenciales invalidas")
+            raise HTTPException(status_code=401, detail="Credenciales inválidas")
         access_token = create_access_token(
             data={"sub": user_b.correo, "id": user_b.id, "rol": user_b.rol}
         )

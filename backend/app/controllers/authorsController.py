@@ -1,8 +1,8 @@
 from datetime import datetime
 
-from sqlalchemy import or_
 from app.dtos.authorsDto import AuthorCreate, AuthorUpdate, AuthorOut
 from app.models.authorsModel import AuthorModel
+from app.models.obrasModel import ObrasModel
 from fastapi import HTTPException
 from fastapi_pagination.ext.sqlalchemy import paginate
 from fastapi_pagination import Params
@@ -24,20 +24,20 @@ class AuthorController:
         return author
     
     def get_author_by_name_and_lastname(nombre: str, apellido: str, db: Session):
-        # Crea patrones para la búsqueda con Regex
-        nombre_pattern = f"%{nombre}%" if nombre else "%"
-        apellido_pattern = f"%{apellido}%" if apellido else "%"
-        
-        author = db.query(AuthorModel).options(selectinload(AuthorModel.contactos)).filter(
-            or_(
-                AuthorModel.nombre.ilike(nombre_pattern),
-                AuthorModel.apellido.ilike(apellido_pattern)
-            )
-        ).filter(AuthorModel.deleted_at.is_(None)).one_or_none()
+        filters = [AuthorModel.deleted_at.is_(None)]
+        if nombre:
+            filters.append(AuthorModel.nombre.ilike(f"%{nombre}%"))
+        if apellido:
+            filters.append(AuthorModel.apellido.ilike(f"%{apellido}%"))
+
+        author = (
+            db.query(AuthorModel)
+            .options(selectinload(AuthorModel.contactos))
+            .filter(*filters)
+            .first()
+        )
         if author is None:
             raise HTTPException(status_code=404, detail="Autor no encontrado")
-        elif author.deleted_at is not None:
-            raise HTTPException(status_code=404, detail="Autor eliminado de forma lógica")
         return author
 
     def create_author(author: AuthorCreate, db: Session):
@@ -67,7 +67,21 @@ class AuthorController:
             raise HTTPException(status_code=404, detail="Autor no encontrado")
         elif author.deleted_at is not None:
             raise HTTPException(status_code=404, detail="Autor eliminado de forma lógica")
-        
+
+        active_obras = (
+            db.query(ObrasModel)
+            .filter(
+                ObrasModel.autor_id == id,
+                ObrasModel.deleted_at.is_(None),
+            )
+            .first()
+        )
+        if active_obras is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="No se puede eliminar un autor con obras activas",
+            )
+
         author.deleted_at = datetime.now()
         db.commit()
         return {'ok': True, 'mensaje': 'Borrado lógico del Autor correcto'}

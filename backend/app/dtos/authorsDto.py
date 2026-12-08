@@ -43,7 +43,16 @@ class Author(AuthorBase):
         from_attributes = True
 
 
-class AuthorOut(AuthorBase):
+class AuthorOut(BaseModel):
+    id: int
+    nombre: str
+    apellido: str
+    fec_nac: date
+    biografia: str
+    pais_origen: str
+    url: str
+    public_id: str
+
     class Config:
         from_attributes = True
 

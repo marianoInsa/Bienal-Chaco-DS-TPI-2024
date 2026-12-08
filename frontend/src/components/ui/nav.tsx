@@ -153,12 +153,14 @@ ${
         `}
       >
         <Link href={"/"}>
+          {/* shortcut: logo is white-on-transparent; invert on light chrome, reexport black if the asset gains color */}
           <Image
-            width={120}
+            width={119}
             height={40}
-            src="/bienal-del-chaco.jpg"
+            src="/logo-header.png"
             alt="Bienal del Chaco"
-            className="absolute left-5 top-1/2  -translate-y-1/2"
+            priority
+            className="absolute left-5 top-1/2  -translate-y-1/2 invert"
           />
         </Link>
         <button

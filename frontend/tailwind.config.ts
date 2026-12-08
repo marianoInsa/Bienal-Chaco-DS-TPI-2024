@@ -10,9 +10,7 @@ const config: Config = {
   theme: {
   	extend: {
   		fontFamily: {
-			'britannic': ['Britannic', 'sans-serif'],
-			'libre': ['"Libre Baskerville"', 'serif'],
-			'handwritten': ['"Caveat"', 'cursive'],
+			'libre': ['var(--font-libre)', 'Georgia', 'serif'],
 		},
   		backgroundImage: {
   			'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',

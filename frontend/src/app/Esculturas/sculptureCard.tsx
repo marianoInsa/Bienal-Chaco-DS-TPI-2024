@@ -1,5 +1,6 @@
 "use client";
 import type { Escultura, Usuario } from "@/types";
+import Image from "next/image";
 import { useState } from "react";
 import Modal from "./modal";
 import { cloudinaryUrl } from "@/lib/cloudinary";
@@ -78,12 +79,12 @@ export default function SculptureCard({ escultura, usuario }: UserProps) {
         </div>
 
         <div className="w-full h-[420px] relative group">
-          <img
+          <Image
             src={cloudinaryUrl(imageArray[currentImageIndex].url, 600)}
             alt={escultura.nombre_obra}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            decoding="async"
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            className="object-cover"
           />
 
           <div className="absolute inset-y-0 left-0 flex items-center">

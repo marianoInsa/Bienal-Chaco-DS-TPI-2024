@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
@@ -37,12 +38,12 @@ export function ImageCarousel({ images }: CarouselProps) {
                 <div>
                   <Card className="h-[50vh] w-[53vh] mx-auto flex flex-col items-center border-0">
                     <CardContent className="w-full h-full relative p-0">
-                      <img
+                      <Image
                         src={cloudinaryUrl(image, 800)}
                         alt={`Imagen ${index + 1}`}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                        decoding="async"
+                        fill
+                        sizes="(min-width: 1024px) 33vw, 100vw"
+                        className="object-cover"
                       />
                       <div className="absolute inset-0 bg-black/30 hover:bg-black/0 transition-all duration-300" />
                     </CardContent>

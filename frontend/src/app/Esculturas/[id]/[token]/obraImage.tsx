@@ -38,10 +38,12 @@ export default function ImagenObra(nombreEscultura: string) {
   return (
     <>
       <div className="w-full md:w-1/2 h-[50vh] md:h-full flex-shrink-0 bg-gray-100 relative group">
-        <img
+        <Image
           src={getRandomImage()}
           alt={nombreEscultura}
-          className="w-full h-full object-contain"
+          fill
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="object-contain"
         />
 
         {/* Flechas de navegación */}

@@ -1,11 +1,3 @@
-// Interfaz para los contactos del autor
-export interface Contacto {
-  id: number;
-  autor: number;
-  tipo: string;
-  contenido: string;
-}
-
 // Interfaz para el autor individual
 export interface Autor {
   id: number;
@@ -16,7 +8,6 @@ export interface Autor {
   pais_origen: string;
   url: string;
   public_id: string;
-  contactos: Contacto[];
 }
 
 // Interfaz para la respuesta paginada, no pude cambiarlo

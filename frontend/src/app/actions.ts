@@ -47,4 +47,28 @@ const fetchEsculturasRandom = unstable_cache(
 
 export const getEsculturasRandom = async (): Promise<string[]> =>
   fetchEsculturasRandom();
+
+const fetchLatestEdition = unstable_cache(
+  async (): Promise<number | null> => {
+    try {
+      const response = await fetch(`${getApiUrl()}/eventos?page=1&size=100`, {
+        method: "GET",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) return null;
+      const data: { items?: { edicion: number }[] } = await response.json();
+      const editions = (data.items ?? []).map((evento) => evento.edicion);
+      return editions.length > 0 ? Math.max(...editions) : null;
+    } catch (error) {
+      console.error("Error al obtener la última edición:", error);
+      return null;
+    }
+  },
+  ["latest-edition"],
+  { revalidate: 300, tags: ["eventos"] },
+);
+
+export const getLatestEdition = async (): Promise<number | null> =>
+  fetchLatestEdition();
   

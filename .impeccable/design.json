@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T19:11:25.852Z",
+  "title": "Design System: Bienal del Chaco",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel de Galería",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#525252",
+          "#6b6b6b",
+          "#858585",
+          "#a3a3a3",
+          "#c2c2c2",
+          "#ebebeb"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#0a0a0a",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#525252",
+          "#6b6b6b",
+          "#858585",
+          "#a3a3a3",
+          "#c2c2c2",
+          "#ebebeb"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Gris de Archivo",
+        "canonical": "#737373",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#525252",
+          "#6b6b6b",
+          "#858585",
+          "#a3a3a3",
+          "#c2c2c2",
+          "#ebebeb"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Línea Hairline",
+        "canonical": "#e5e5e5",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#525252",
+          "#6b6b6b",
+          "#858585",
+          "#a3a3a3",
+          "#c2c2c2",
+          "#ebebeb"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Azul de Acción",
+        "canonical": "#3b82f6",
+        "tonalRamp": [
+          "#0f1b2e",
+          "#052c6b",
+          "#07409c",
+          "#0954cd",
+          "#156af4",
+          "#4f8ff7",
+          "#8ab4fa",
+          "#e0e8f5"
+        ]
+      },
+      "action-deep": {
+        "role": "primary",
+        "displayName": "Azul Profundo",
+        "canonical": "#2563eb",
+        "tonalRamp": [
+          "#11192d",
+          "#092767",
+          "#0e3895",
+          "#124ac4",
+          "#1f5fea",
+          "#5787f0",
+          "#8faff5",
+          "#e1e7f4"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Azul de Foco",
+        "canonical": "#93c5fd",
+        "tonalRamp": [
+          "#0e1e2f",
+          "#02356e",
+          "#034da0",
+          "#0465d2",
+          "#0f7efb",
+          "#4b9efc",
+          "#87befd",
+          "#e0eaf5"
+        ]
+      },
+      "ceremonial-violet": {
+        "role": "secondary",
+        "displayName": "Violeta Ceremonial",
+        "canonical": "#a855f7",
+        "tonalRamp": [
+          "#1f0f2e",
+          "#39056b",
+          "#53079c",
+          "#6e0acd",
+          "#8715f4",
+          "#a550f7",
+          "#c38af9",
+          "#ebe0f5"
+        ]
+      },
+      "ceremonial-pink": {
+        "role": "secondary",
+        "displayName": "Rosa Ceremonial",
+        "canonical": "#ec4899",
+        "tonalRamp": [
+          "#2c111e",
+          "#660b38",
+          "#940f51",
+          "#c2146a",
+          "#e82183",
+          "#ee59a2",
+          "#f390c1",
+          "#f4e1ea"
+        ]
+      },
+      "alert": {
+        "role": "secondary",
+        "displayName": "Rojo de Alerta",
+        "canonical": "#ef4444",
+        "tonalRamp": [
+          "#2d1010",
+          "#670909",
+          "#960d0d",
+          "#c51111",
+          "#ec1d1d",
+          "#f15656",
+          "#f58e8e",
+          "#f4e1e1"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Oro de Puntaje",
+        "canonical": "#ffd700",
+        "tonalRamp": [
+          "#2f2a0e",
+          "#705f00",
+          "#a38a00",
+          "#d6b500",
+          "#ffd90a",
+          "#ffe247",
+          "#ffec85",
+          "#f6f2df"
+        ]
+      },
+      "admin-primary": {
+        "role": "primary",
+        "displayName": "Primario Admin",
+        "canonical": "#171717",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#525252",
+          "#6b6b6b",
+          "#858585",
+          "#a3a3a3",
+          "#c2c2c2",
+          "#ebebeb"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Riel Admin",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#525252",
+          "#6b6b6b",
+          "#858585",
+          "#a3a3a3",
+          "#c2c2c2",
+          "#ebebeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero de ediciones y títulos de portada. Máximo una vez por pantalla."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de sección y nombre de edición."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nombre de obra y autor; en tarjetas chicas baja a 14px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descripciones, biografías y texto corrido; límite de 70ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Técnica, país, fechas y metadatos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "barra-fija",
+        "value": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)",
+        "purpose": "Nav pública al hacerse sticky."
+      },
+      {
+        "name": "tarjeta-hover",
+        "value": "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)",
+        "purpose": "Elevación de obra/autor al pasar el cursor."
+      },
+      {
+        "name": "modal",
+        "value": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)",
+        "purpose": "Diálogo centrado sobre overlay negro al 50–80%."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-fast",
+        "value": "150ms ease-out",
+        "purpose": "Cambios de color, hover y active de controles."
+      },
+      {
+        "name": "surface",
+        "value": "300ms ease-out",
+        "purpose": "Elevación de tarjetas y entrada de la barra fija."
+      },
+      {
+        "name": "menu-draw",
+        "value": "900ms ease-in-out",
+        "purpose": "Trazo SVG del menú al hover."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nav Pública",
+      "kind": "nav",
+      "refersTo": "nav-public",
+      "description": "Barra blanca superior de 56px con logo a la izquierda y menú centrado; se oculta al bajar.",
+      "html": "<header class=\"ds-nav-public\">\n  <span class=\"ds-nav-wordmark\">Bienal del Chaco</span>\n  <span class=\"ds-nav-menu\">Menú</span>\n</header>",
+      "css": ".ds-nav-public {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 56px;\n  padding: 16px 32px;\n  background: #ffffff;\n  color: #0a0a0a;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);\n}\n.ds-nav-wordmark {\n  position: absolute;\n  left: 32px;\n  font-family: \"Libre Baskerville\", Georgia, serif;\n  font-weight: 700;\n  font-size: 18px;\n  letter-spacing: 0;\n}\n.ds-nav-menu {\n  font-size: 14px;\n  font-weight: 500;\n}"
+    },
+    {
+      "name": "Botón de Acción Público",
+      "kind": "button",
+      "refersTo": "button-public",
+      "description": "Azul franco para la acción principal del sitio público. Hover más profundo, active con escala.",
+      "html": "<button class=\"ds-btn-action\" type=\"button\">Buscar</button>",
+      "css": ".ds-btn-action {\n  padding: 8px 16px;\n  border: 1px solid #e5e5e5;\n  border-radius: 8px;\n  background: #3b82f6;\n  color: #ffffff;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n  font-size: 16px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 150ms ease-out, transform 150ms ease-out;\n}\n.ds-btn-action:hover { background: #2563eb; }\n.ds-btn-action:active { background: #1d4ed8; transform: scale(0.95); }\n.ds-btn-action:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón Primario Admin",
+      "kind": "button",
+      "refersTo": "button-admin",
+      "description": "Primario casi negro del panel shadcn; densidad de herramienta, no de marketing.",
+      "html": "<button class=\"ds-btn-admin\" type=\"button\">Guardar cambios</button>",
+      "css": ".ds-btn-admin {\n  height: 36px;\n  padding: 8px 16px;\n  border: 0;\n  border-radius: 6px;\n  background: #171717;\n  color: #ffffff;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n  font-size: 14px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 150ms ease-out;\n}\n.ds-btn-admin:hover { background: rgba(23,23,23,0.9); }\n.ds-btn-admin:focus-visible { outline: 1px solid #0a0a0a; outline-offset: 2px; }\n.ds-btn-admin:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Búsqueda de Obras",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Campo con lupa embebida, botón azul y selector de tipo. El foco usa anillo azul claro.",
+      "html": "<form class=\"ds-search\">\n  <label class=\"ds-search-field\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"></circle><path d=\"m20 20-4-4\"></path></svg>\n    <input type=\"text\" placeholder=\"Buscar por obra...\" />\n  </label>\n  <button type=\"submit\" class=\"ds-search-submit\">Buscar</button>\n</form>",
+      "css": ".ds-search {\n  display: flex;\n  gap: 8px;\n  align-items: stretch;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n}\n.ds-search-field {\n  position: relative;\n  display: flex;\n  align-items: center;\n  flex: 1;\n}\n.ds-search-field svg {\n  position: absolute;\n  left: 12px;\n  width: 18px;\n  height: 18px;\n  fill: none;\n  stroke: #737373;\n  stroke-width: 2;\n  pointer-events: none;\n}\n.ds-search-field input {\n  width: 100%;\n  padding: 8px 16px 8px 40px;\n  border: 1px solid #e5e5e5;\n  border-radius: 8px;\n  background: #ffffff;\n  color: #0a0a0a;\n  font-size: 16px;\n  outline: none;\n}\n.ds-search-field input::placeholder { color: #737373; }\n.ds-search-field input:focus { border-color: transparent; box-shadow: 0 0 0 2px #93c5fd; }\n.ds-search-submit {\n  padding: 8px 16px;\n  border: 1px solid #e5e5e5;\n  border-radius: 8px;\n  background: #3b82f6;\n  color: #ffffff;\n  font-size: 16px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 150ms ease-out;\n}\n.ds-search-submit:hover { background: #2563eb; }\n.ds-search-submit:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tarjeta de Obra",
+      "kind": "card",
+      "refersTo": "card-work",
+      "description": "Marco blanco de 1px, imagen a sangre y hover con elevación. El mismo patrón sirve para autores.",
+      "html": "<article class=\"ds-card-work\">\n  <div class=\"ds-card-work-meta\"><span>Nombre del autor</span></div>\n  <div class=\"ds-card-work-image\" role=\"img\" aria-label=\"Foto de la obra\"></div>\n  <div class=\"ds-card-work-body\">\n    <h3>Nombre de la obra</h3>\n    <p>Descripción breve de la pieza y su técnica.</p>\n  </div>\n</article>",
+      "css": ".ds-card-work {\n  width: 100%;\n  max-width: 450px;\n  overflow: hidden;\n  border: 1px solid #e5e5e5;\n  border-radius: 8px;\n  background: #ffffff;\n  color: #0a0a0a;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n  cursor: pointer;\n  transition: box-shadow 300ms ease-out, transform 300ms ease-out;\n}\n.ds-card-work:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);\n}\n.ds-card-work:focus-within { outline: 2px solid #93c5fd; outline-offset: 2px; }\n.ds-card-work-meta {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px;\n  font-size: 14px;\n  font-weight: 600;\n}\n.ds-card-work-image {\n  height: 200px;\n  background: #e5e5e5;\n}\n.ds-card-work-body { padding: 12px; }\n.ds-card-work-body h3 {\n  margin: 0;\n  font-size: 14px;\n  font-weight: 600;\n}\n.ds-card-work-body p {\n  margin: 6px 0 0;\n  color: #737373;\n  font-size: 14px;\n  line-height: 1.5;\n}"
+    },
+    {
+      "name": "Panel QR",
+      "kind": "custom",
+      "description": "Superficie blanca con QR negro de alto contraste, pensada para leerse de pie y a distancia.",
+      "html": "<div class=\"ds-qr-panel\">\n  <svg class=\"ds-qr\" viewBox=\"0 0 100 100\" role=\"img\" aria-label=\"Código QR para votar\">\n    <rect width=\"100\" height=\"100\" fill=\"#ffffff\"></rect>\n    <g fill=\"#000000\">\n      <rect x=\"6\" y=\"6\" width=\"24\" height=\"24\"></rect><rect x=\"11\" y=\"11\" width=\"14\" height=\"14\" fill=\"#ffffff\"></rect><rect x=\"16\" y=\"16\" width=\"4\" height=\"4\"></rect>\n      <rect x=\"70\" y=\"6\" width=\"24\" height=\"24\"></rect><rect x=\"75\" y=\"11\" width=\"14\" height=\"14\" fill=\"#ffffff\"></rect><rect x=\"80\" y=\"16\" width=\"4\" height=\"4\"></rect>\n      <rect x=\"6\" y=\"70\" width=\"24\" height=\"24\"></rect><rect x=\"11\" y=\"75\" width=\"14\" height=\"14\" fill=\"#ffffff\"></rect><rect x=\"16\" y=\"80\" width=\"4\" height=\"4\"></rect>\n      <rect x=\"38\" y=\"8\" width=\"6\" height=\"6\"></rect><rect x=\"50\" y=\"8\" width=\"6\" height=\"6\"></rect><rect x=\"38\" y=\"20\" width=\"6\" height=\"6\"></rect><rect x=\"56\" y=\"20\" width=\"6\" height=\"6\"></rect>\n      <rect x=\"8\" y=\"40\" width=\"6\" height=\"6\"></rect><rect x=\"20\" y=\"40\" width=\"6\" height=\"6\"></rect><rect x=\"32\" y=\"40\" width=\"6\" height=\"6\"></rect><rect x=\"44\" y=\"40\" width=\"6\" height=\"6\"></rect><rect x=\"62\" y=\"40\" width=\"6\" height=\"6\"></rect><rect x=\"74\" y=\"40\" width=\"6\" height=\"6\"></rect><rect x=\"86\" y=\"40\" width=\"6\" height=\"6\"></rect>\n      <rect x=\"8\" y=\"52\" width=\"6\" height=\"6\"></rect><rect x=\"26\" y=\"52\" width=\"6\" height=\"6\"></rect><rect x=\"38\" y=\"52\" width=\"6\" height=\"6\"></rect><rect x=\"56\" y=\"52\" width=\"6\" height=\"6\"></rect><rect x=\"68\" y=\"52\" width=\"6\" height=\"6\"></rect><rect x=\"86\" y=\"52\" width=\"6\" height=\"6\"></rect>\n      <rect x=\"14\" y=\"64\" width=\"6\" height=\"6\"></rect><rect x=\"32\" y=\"64\" width=\"6\" height=\"6\"></rect><rect x=\"44\" y=\"64\" width=\"6\" height=\"6\"></rect><rect x=\"62\" y=\"64\" width=\"6\" height=\"6\"></rect><rect x=\"80\" y=\"64\" width=\"6\" height=\"6\"></rect>\n      <rect x=\"38\" y=\"76\" width=\"6\" height=\"6\"></rect><rect x=\"50\" y=\"76\" width=\"6\" height=\"6\"></rect><rect x=\"68\" y=\"76\" width=\"6\" height=\"6\"></rect><rect x=\"86\" y=\"76\" width=\"6\" height=\"6\"></rect>\n      <rect x=\"38\" y=\"88\" width=\"6\" height=\"6\"></rect><rect x=\"56\" y=\"88\" width=\"6\" height=\"6\"></rect><rect x=\"74\" y=\"88\" width=\"6\" height=\"6\"></rect><rect x=\"86\" y=\"88\" width=\"6\" height=\"6\"></rect>\n    </g>\n  </svg>\n  <p>El código se renueva automáticamente.</p>\n</div>",
+      "css": ".ds-qr-panel {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 8px;\n  padding: 16px;\n  background: #ffffff;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n}\n.ds-qr {\n  width: 100%;\n  max-width: 240px;\n  display: block;\n  cursor: pointer;\n}\n.ds-qr-panel p {\n  margin: 0;\n  color: #737373;\n  font-size: 12px;\n  line-height: 1.4;\n}"
+    },
+    {
+      "name": "Rating de Estrellas",
+      "kind": "custom",
+      "description": "Cinco estrellas con oro pleno para lo seleccionado y gris claro para lo vacío.",
+      "html": "<div class=\"ds-rating\" role=\"img\" aria-label=\"4 de 5 estrellas\">\n  <svg class=\"filled\" viewBox=\"0 0 24 24\"><path d=\"M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.6 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z\"></path></svg>\n  <svg class=\"filled\" viewBox=\"0 0 24 24\"><path d=\"M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.6 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z\"></path></svg>\n  <svg class=\"filled\" viewBox=\"0 0 24 24\"><path d=\"M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.6 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z\"></path></svg>\n  <svg class=\"filled\" viewBox=\"0 0 24 24\"><path d=\"M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.6 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z\"></path></svg>\n  <svg class=\"empty\" viewBox=\"0 0 24 24\"><path d=\"M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.6 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z\"></path></svg>\n</div>",
+      "css": ".ds-rating {\n  display: inline-flex;\n  gap: 4px;\n  align-items: center;\n}\n.ds-rating svg { width: 32px; height: 32px; }\n.ds-rating .filled { fill: #ffd700; }\n.ds-rating .empty { fill: #e5e7eb; }"
+    },
+    {
+      "name": "Sidebar Admin",
+      "kind": "nav",
+      "description": "Riel casi blanco, etiqueta de marca y ítems con ícono de 16px; el activo usa el acento neutro.",
+      "html": "<nav class=\"ds-sidebar\">\n  <span class=\"ds-sidebar-label\">Bienal Admin</span>\n  <a class=\"ds-sidebar-item ds-sidebar-item-active\" href=\"#\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10.5 12 3l9 7.5\"></path><path d=\"M5 9.5V21h14V9.5\"></path></svg>\n    <span>Home</span>\n  </a>\n  <a class=\"ds-sidebar-item\" href=\"#\">\n    <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"></rect><path d=\"M16 3v4M8 3v4M3 11h18\"></path></svg>\n    <span>Eventos</span>\n  </a>\n</nav>",
+      "css": ".ds-sidebar {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  width: 240px;\n  padding: 12px;\n  background: #fafafa;\n  color: #0a0a0a;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n}\n.ds-sidebar-label {\n  padding: 8px 12px;\n  color: #3f3f46;\n  font-size: 12px;\n  font-weight: 600;\n}\n.ds-sidebar-item {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-radius: 8px;\n  color: #3f3f46;\n  font-size: 14px;\n  text-decoration: none;\n  transition: background-color 150ms ease-out, color 150ms ease-out;\n}\n.ds-sidebar-item svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n}\n.ds-sidebar-item:hover { background: #f4f4f5; color: #0a0a0a; }\n.ds-sidebar-item-active { background: #f4f4f5; color: #0a0a0a; font-weight: 500; }\n.ds-sidebar-item:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tarjeta de Login",
+      "kind": "card",
+      "description": "Formulario blanco de 12px de radio, borde hairline y sombra suave; inputs de 4px.",
+      "html": "<div class=\"ds-login-card\">\n  <h2>Inicio de sesión</h2>\n  <input type=\"email\" placeholder=\"Email\" />\n  <input type=\"password\" placeholder=\"Contraseña\" />\n  <button type=\"submit\">Iniciar sesión</button>\n</div>",
+      "css": ".ds-login-card {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  width: 320px;\n  padding: 32px;\n  border: 1px solid #e5e5e5;\n  border-radius: 12px;\n  background: #ffffff;\n  color: #0a0a0a;\n  font-family: Inter, ui-sans-serif, system-ui, sans-serif;\n  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);\n}\n.ds-login-card h2 {\n  margin: 0 0 8px;\n  font-size: 20px;\n  font-weight: 700;\n}\n.ds-login-card input {\n  padding: 8px;\n  border: 1px solid #e5e5e5;\n  border-radius: 4px;\n  background: #ffffff;\n  color: #0a0a0a;\n  font-size: 16px;\n  outline: none;\n}\n.ds-login-card button {\n  margin-top: 8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: #3b82f6;\n  color: #ffffff;\n  font-size: 16px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 150ms ease-out;\n}\n.ds-login-card button:hover { background: #2563eb; }\n.ds-login-card button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El Museo al Aire Libre",
+    "overview": "El sitio se comporta como el predio: la obra y la fotografía ocupan el espacio, y la interfaz se retira a un blanco de galería. La portada encadena secciones a pantalla completa —modelo 3D, carrusel, texto memorial en negro, afiches históricos, parallax del museo— y deja que el contenido cargue el peso visual. El chrome es deliberadamente delgado: barra blanca fija, líneas de 1px, un solo azul cuando hay que actuar.\n\nEl registro público es expresivo en dosis puntuales: el degradé azul→violeta→rosa aparece únicamente en el título de portada y el menú dibuja su trazo al pasar el cursor. El resto es sobrio. El panel administrativo abandona esa expresividad y se vuelve monocromo, denso y predecible, porque ahí la tarea es operar datos, no recorrer el museo.\n\nLa marca institucional manda. El logo oficial se usa blanco sobre transparente y se invierte por CSS en superficies claras; no se recolorea a mano. Los afiches 1988–2024 y las fotos del predio son evidencia, no decoración: se muestran completos, sin recortes que inventen una composición que no existe.",
+    "keyCharacteristics": [
+      "Fotografía y obra primero; el chrome retrocede.",
+      "Blanco de galería, negro memorial y un único azul de acción.",
+      "Serif editorial para títulos; sans para tareas y datos.",
+      "Bordes hairline; sombra solo cuando comunica estado o elevación real.",
+      "Dos registros: público expresivo, admin monocromo."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "El azul se usa solo para acción, enlace o foco. Si no se puede hacer clic ni escribir ahí, no es azul.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ceremonial Gradient Rule",
+        "body": "El degradé azul→violeta→rosa existe únicamente en el título de la portada. Nunca en botones, tarjetas, admin ni texto secundario.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gallery Paper Rule",
+        "body": "El fondo por defecto es blanco puro, no gris. La separación se logra con líneas de 1px, no con capas de color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plinth Rule",
+        "body": "Libre Baskerville solo aparece en títulos editoriales y texto de archivo. Nunca en botones, inputs, tablas, sidebar ni mensajes de error.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Una superficie en reposo es plana. La sombra aparece solo como respuesta a estado (hover, sticky, modal), nunca para \"destacar\" una sección.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar blanco puro como lienzo por defecto y separar con líneas de 1px.",
+      "Do reservar el azul para acciones, enlaces y foco.",
+      "Do limitar el degradé ceremonial al título de la portada.",
+      "Do usar 8px de radio en tarjetas, inputs y botones públicos.",
+      "Do mostrar fotos y afiches completos, con scrim oscuro cuando lleven texto encima.",
+      "Do usar Libre Baskerville solo en títulos editoriales y de archivo.",
+      "Do mantener el admin monocromo y denso.",
+      "Do usar el logo blanco con invert en superficies claras."
+    ],
+    "donts": [
+      "Don't usar el degradé en botones, tarjetas, admin o texto secundario.",
+      "Don't sumar acentos fuera de azul, degradé ceremonial, alerta y oro de puntaje.",
+      "Don't usar blue-500 como texto chico sobre blanco: da ~3.7:1. Para enlaces de texto, subir a blue-600 o más.",
+      "Don't anidar tarjetas dentro de tarjetas.",
+      "Don't usar sombra como decoración ni como sustituto del borde.",
+      "Don't poner serif en controles, tablas o sidebar.",
+      "Don't agregar emoji como ícono; la lupa de búsqueda existente es deuda, no precedente.",
+      "Don't recolorear el logo a mano ni crear variantes no oficiales."
+    ]
+  }
+}

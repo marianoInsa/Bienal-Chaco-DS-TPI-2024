@@ -158,7 +158,7 @@ export default function EdicionesPage() {
             {/* 2do Puesto */}
             <div className="mb-8">
             <div className="text-center mb-2">
-                <span className="text-2xl font-bold text-red-500">🥈 Puesto</span>
+                <span className="text-2xl font-bold text-red-500">2.º Puesto</span>
             </div>
             {isPending ? <AuthorCardSkeleton /> : autores[1] ? <AutorCard autor={autores[1]} /> : null}
             </div>
@@ -166,7 +166,7 @@ export default function EdicionesPage() {
             {/* 1er Puesto - Más alto */}
             <div className="mb-16">
             <div className="text-center mb-2">
-                <span className="text-2xl font-bold text-red-500">🥇 Puesto</span>
+                <span className="text-2xl font-bold text-red-500">1.º Puesto</span>
             </div>
             {isPending ? <AuthorCardSkeleton /> : autores[0] ? <AutorCard autor={autores[0]} /> : null}
             </div>
@@ -174,7 +174,7 @@ export default function EdicionesPage() {
             {/* 3er Puesto */}
             <div>
             <div className="text-center mb-2">
-                <span className="text-2xl font-bold text-black">🥉 Puesto</span>
+                <span className="text-2xl font-bold text-black">3.º Puesto</span>
             </div>
             {isPending ? <AuthorCardSkeleton /> : autores[2] ? <AutorCard autor={autores[2]} /> : null}
             </div>
