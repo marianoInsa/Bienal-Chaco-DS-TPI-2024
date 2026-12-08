@@ -13,6 +13,7 @@ if BACKEND_DIR not in sys.path:
 
 from app.config.db import Base
 from app.controllers.authorsController import AuthorController
+from app.controllers.eventsController import EventController
 from app.controllers.obrasController import ObraController
 from app.dtos.obrasDto import ObraOut
 from app.models.authorsModel import AuthorModel
@@ -20,6 +21,9 @@ from app.models.contactsModel import ContactModel
 from app.models.eventsModel import EventModel
 from app.models.imagenesModel import ImagenesModel
 from app.models.obrasModel import ObrasModel
+# Registran las tablas referenciadas por las FKs de Votos durante create_all.
+from app.models.usersModel import UserModel  # noqa: F401
+from app.models.votosModel import VotosModel  # noqa: F401
 from fastapi_pagination import Params
 
 
@@ -158,3 +162,67 @@ def test_consultas_de_una_fila_no_hacen_lazy_loading(engine, statements):
         before = len(statements)
         assert len(author_by_name.contactos) == 2
         assert len(statements) == before
+
+
+def test_busqueda_de_autor_combina_nombre_y_apellido(engine):
+    with Session(engine) as db:
+        db.add(
+            AuthorModel(
+                nombre="Ana",
+                apellido="Gomez",
+                fec_nac=date(1985, 3, 2),
+                pais_origen="Argentina",
+                biografia="Otra Ana",
+                url="https://example.com/ana-gomez",
+                public_id="ana-gomez",
+            )
+        )
+        db.commit()
+
+        # "Perez" se insertó antes que "Gomez": una consulta OR devolvería Perez primero.
+        author = AuthorController.get_author_by_name_and_lastname("Ana", "Gomez", db)
+        assert author.apellido == "Gomez"
+
+        coincidencias = (
+            db.query(AuthorModel)
+            .filter(
+                AuthorModel.nombre.ilike("%Ana%"),
+                AuthorModel.apellido.ilike("%Gomez%"),
+            )
+            .count()
+        )
+        assert coincidencias == 1
+
+
+def test_busqueda_de_obra_con_nombre_repetido_no_explota(engine):
+    with Session(engine) as db:
+        author = db.query(AuthorModel).first()
+        db.add(
+            ObrasModel(
+                autor_id=author.id,
+                id_edicion=1,
+                nombre_obra="Obra 0",
+                descripcion="Duplicada",
+                tecnica="Madera",
+                cant_votos=0,
+                puntaje_total=0,
+            )
+        )
+        db.commit()
+
+        obra = ObraController.get_obra_by_name("Obra 0", db)
+        assert obra is not None
+
+
+def test_no_borra_autor_con_obras_activas(engine):
+    with Session(engine) as db:
+        with pytest.raises(Exception) as exc:
+            AuthorController.delete_author(1, db)
+        assert getattr(exc.value, "status_code", None) == 409
+
+
+def test_no_borra_evento_con_obras_activas(engine):
+    with Session(engine) as db:
+        with pytest.raises(Exception) as exc:
+            EventController.delete_event(1, db)
+        assert getattr(exc.value, "status_code", None) == 409

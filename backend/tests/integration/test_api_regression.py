@@ -205,6 +205,27 @@ def test_qr_voting_regression_flow_and_score_update(client: TestClient):
             updated_obra = db.query(ObrasModel).filter_by(id=obra_id).one()
             assert updated_obra.cant_votos == initial_votes + 1
             assert updated_obra.puntaje_total == initial_score + 5
+
+        patched = client.patch(
+            f"/votos/{voter_id}/{obra_id}",
+            headers={"Authorization": f"Bearer {voter_token}"},
+            json={"estrellas": 3},
+        )
+        assert patched.status_code == 200, patched.text
+        with SessionLocal() as db:
+            updated_obra = db.query(ObrasModel).filter_by(id=obra_id).one()
+            assert updated_obra.cant_votos == initial_votes + 1
+            assert updated_obra.puntaje_total == initial_score + 3
+
+        deleted = client.delete(
+            f"/votos/{voter_id}/{obra_id}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        assert deleted.status_code == 200, deleted.text
+        with SessionLocal() as db:
+            updated_obra = db.query(ObrasModel).filter_by(id=obra_id).one()
+            assert updated_obra.cant_votos == initial_votes
+            assert updated_obra.puntaje_total == initial_score
     finally:
         client.delete(
             f"/votos/{voter_id}/{obra_id}",
@@ -214,3 +235,174 @@ def test_qr_voting_regression_flow_and_score_update(client: TestClient):
             f"/usuarios/{voter_id}",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
+
+
+def test_deleted_user_removes_vote_from_aggregates(client: TestClient):
+    admin_token = _login(client, "admin@admin.com", "admin")
+    viewer_token = _login(client, "visualizador@qr.com", "visualizador")
+    email = f"it_delvote_{int(time.time() * 1000)}@example.com"
+
+    reg = client.post(
+        "/register",
+        json={
+            "nombre": "Delete",
+            "apellido": "Vote",
+            "correo": email,
+            "contrasenia_hasheada": "delete123",
+            "rol": "votante",
+        },
+    )
+    assert reg.status_code == 200, reg.text
+    voter_id = reg.json()["user"]["id"]
+    voter_token = reg.json()["token"]["access_token"]
+
+    obra = client.get("/obras?page=1").json()["items"][0]
+    obra_id = obra["id"]
+    initial_votes = obra["cant_votos"]
+    initial_score = obra["puntaje_total"]
+
+    qr_token = client.get(
+        f"/qr?obra_id={obra_id}",
+        headers={"Authorization": f"Bearer {viewer_token}"},
+    ).json()["qr_token"]
+
+    vote = client.post(
+        "/votos",
+        headers={"Authorization": f"Bearer {voter_token}"},
+        json={
+            "usuario_id": voter_id,
+            "obra_id": obra_id,
+            "estrellas": 5,
+            "qr_token": qr_token,
+        },
+    )
+    assert vote.status_code == 200, vote.text
+    with SessionLocal() as db:
+        voted_obra = db.query(ObrasModel).filter_by(id=obra_id).one()
+        assert voted_obra.cant_votos == initial_votes + 1
+        assert voted_obra.puntaje_total == initial_score + 5
+
+    deleted = client.delete(
+        f"/usuarios/{voter_id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert deleted.status_code == 200, deleted.text
+
+    with SessionLocal() as db:
+        updated_obra = db.query(ObrasModel).filter_by(id=obra_id).one()
+        assert updated_obra.cant_votos == initial_votes
+        assert updated_obra.puntaje_total == initial_score
+
+
+def test_create_obra_ignores_derived_aggregates(client: TestClient):
+    admin_token = _login(client, "admin@admin.com", "admin")
+    headers = {"Authorization": f"Bearer {admin_token}"}
+
+    autor = client.get("/autores?page=1&size=1").json()["items"][0]
+    evento = client.get("/eventos?page=1&size=1").json()["items"][0]
+    nombre = f"Obra API {int(time.time() * 1000)}"
+
+    created = client.post(
+        "/obras",
+        headers=headers,
+        json={
+            "autor_id": autor["id"],
+            "id_edicion": evento["edicion"],
+            "nombre_obra": nombre,
+            "descripcion": "Creada por test",
+            "tecnica": "Madera",
+        },
+    )
+    assert created.status_code == 200, created.text
+    obra_id = created.json()["id"]
+
+    patched = client.patch(
+        f"/obras/{obra_id}",
+        headers=headers,
+        json={
+            "nombre_obra": nombre + " editada",
+            "cant_votos": 999,
+            "puntaje_total": 999,
+        },
+    )
+    assert patched.status_code == 200, patched.text
+
+    bad_author = client.patch(
+        f"/obras/{obra_id}",
+        headers=headers,
+        json={"autor_id": 999999},
+    )
+    assert bad_author.status_code == 404, bad_author.text
+
+    obra = client.get(f"/obras/{obra_id}").json()
+    assert obra["nombre_obra"].endswith("editada")
+    assert obra["cant_votos"] == 0
+    assert obra["puntaje_total"] == 0
+
+    client.delete(f"/obras/{obra_id}", headers=headers)
+
+
+def test_public_authors_hide_contacts_and_contact_routes_require_admin(client: TestClient):
+    autores = client.get("/autores?page=1&size=1")
+    assert autores.status_code == 200, autores.text
+    first_author = autores.json()["items"][0]
+    assert "contactos" not in first_author
+
+    detalle = client.get(f"/autores/{first_author['id']}")
+    assert detalle.status_code == 200, detalle.text
+    assert "contactos" not in detalle.json()
+
+    assert client.get("/contactos").status_code == 401
+
+    admin_token = _login(client, "admin@admin.com", "admin")
+    contactos = client.get(
+        "/contactos",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert contactos.status_code == 200, contactos.text
+
+
+def test_register_rejects_short_password(client: TestClient):
+    resp = client.post(
+        "/register",
+        json={
+            "nombre": "Short",
+            "apellido": "Password",
+            "correo": f"it_short_{int(time.time() * 1000)}@example.com",
+            "contrasenia_hasheada": "1234",
+            "rol": "votante",
+        },
+    )
+    assert resp.status_code == 422, resp.text
+
+
+def test_deleted_user_cannot_login(client: TestClient):
+    admin_token = _login(client, "admin@admin.com", "admin")
+    email = f"it_deleted_{int(time.time() * 1000)}@example.com"
+    created = client.post(
+        "/usuarios",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={
+            "nombre": "Deleted",
+            "apellido": "User",
+            "correo": email,
+            "contrasenia_hasheada": "deleted123",
+            "rol": "votante",
+        },
+    )
+    assert created.status_code == 200, created.text
+    user_id = created.json()["user"]["id"]
+
+    assert _login(client, email, "deleted123")
+
+    deleted = client.delete(
+        f"/usuarios/{user_id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert deleted.status_code == 200, deleted.text
+
+    login = client.post(
+        "/login",
+        json={"correo": email, "contrasenia_hasheada": "deleted123"},
+    )
+    assert login.status_code == 401, login.text

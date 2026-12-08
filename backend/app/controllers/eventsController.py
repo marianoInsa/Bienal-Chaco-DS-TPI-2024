@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from fastapi_pagination.ext.sqlalchemy import paginate
 from fastapi_pagination import Params
 from app.models.eventsModel import EventModel
+from app.models.obrasModel import ObrasModel
 from app.dtos.eventsDto import EventCreate, EventUpdate
 
 class EventController:
@@ -46,7 +47,21 @@ class EventController:
           raise HTTPException(status_code=404, detail="Evento no encontrado")
       elif event.deleted_at is not None:
           raise HTTPException(status_code=404, detail="Evento eliminado de forma lógica")
-      
+
+      active_obras = (
+          db.query(ObrasModel)
+          .filter(
+              ObrasModel.id_edicion == edicion,
+              ObrasModel.deleted_at.is_(None),
+          )
+          .first()
+      )
+      if active_obras is not None:
+          raise HTTPException(
+              status_code=409,
+              detail="No se puede eliminar una edición con obras activas",
+          )
+
       event.deleted_at = datetime.now()
       db.commit()
       return {'ok': True, 'mensaje': 'Borrado lógico del Contacto correcto'}

@@ -20,7 +20,7 @@ def get_authors(db: Session = Depends(get_db), params: Params = Depends()):
     return AuthorController.get_authors(db, params)
 
 
-@author.get("/autores/{id}", response_model=AuthorBase, tags=["autores"])
+@author.get("/autores/{id}", response_model=AuthorOut, tags=["autores"])
 def get_author_by_id(id: int, db: Session = Depends(get_db)):
     return AuthorController.get_author_by_id(id, db)
 

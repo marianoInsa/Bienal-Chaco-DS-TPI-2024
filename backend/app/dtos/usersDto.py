@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 # otras clases heredan de esta clase
@@ -17,6 +17,7 @@ class UserBase(BaseModel):
 # Se usa para validar los datos cuando un nuevo usuario se registra.
 class UserCreate(UserBase):
     id: Optional[int] = None
+    contrasenia_hasheada: str = Field(min_length=8)
 
 
 class UserUpdate(UserBase):

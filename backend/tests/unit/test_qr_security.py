@@ -99,11 +99,17 @@ class QRSecurityTest(unittest.TestCase):
         class FakeDB:
             def query(self, *a, **kw):
                 return FakeQuery()
+            def execute(self, *a, **kw):
+                return None
             def add(self, obj):
                 captured["added"] = obj
+            def flush(self):
+                pass
             def commit(self):
                 pass
             def refresh(self, obj):
+                pass
+            def rollback(self):
                 pass
 
         voto = VotosCreate(usuario_id=1, obra_id=1, estrellas=5, qr_token=create_qr_token({"obra_id": 1}))
@@ -111,7 +117,7 @@ class QRSecurityTest(unittest.TestCase):
 
         with patch("app.controllers.votosController.UserController.exists_user_by_id"), \
              patch("app.controllers.votosController.ObraController.exists_obra_by_id"), \
-             patch("app.controllers.votosController.ObraController.incrementar_votos_y_puntaje"):
+             patch("app.controllers.votosController.ObraController.recalcular_agregados"):
             result = VotosController.post_voto(voto, fake_db)
 
         self.assertEqual(result["ok"], True)

@@ -56,7 +56,7 @@ param cloudinaryApiKey string
 param cloudinaryApiSecret string
 
 @description('Whether backend runs SQL migrations on startup')
-param runMigrations string = 'false'
+param runMigrations string = 'true'
 
 @description('Whether backend runs seed scripts on startup')
 param runSeeds string = 'false'
