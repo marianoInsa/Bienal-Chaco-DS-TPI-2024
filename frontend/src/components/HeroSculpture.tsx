@@ -170,7 +170,7 @@ export default function HeroSculpture() {
     let h = 0;
     let rafId = 0;
     let lastNow = 0;
-    let visible = true;
+    let visible = !document.hidden;
     let resizeTimer = 0;
 
     function rebuild() {
@@ -285,11 +285,12 @@ export default function HeroSculpture() {
       }
       ctx!.globalCompositeOperation = "source-over";
 
-      rafId = requestAnimationFrame(frame);
+      // Con reduced-motion el arte queda fijo: un solo render, sin loop.
+      if (!reduced.matches) rafId = requestAnimationFrame(frame);
     }
 
     function onPointerMove(e: PointerEvent) {
-      if (coarse.matches) return;
+      if (coarse.matches || reduced.matches) return;
       const rect = canvas!.getBoundingClientRect();
       targetTiltY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.5;
       targetTiltX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.3;
@@ -321,6 +322,13 @@ export default function HeroSculpture() {
 
     function onReducedChange() {
       phase = "hold";
+      // Si se vuelve a permitir movimiento, reanudar el loop detenido.
+      if (!reduced.matches && visible) {
+        cancelAnimationFrame(rafId);
+        lastNow = performance.now();
+        phaseStart = lastNow;
+        rafId = requestAnimationFrame(frame);
+      }
     }
 
     resize();
