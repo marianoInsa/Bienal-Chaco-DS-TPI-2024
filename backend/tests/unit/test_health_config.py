@@ -1,4 +1,5 @@
 """Tests de salud, CORS, TLS y flags de arranque para Fase 0."""
+import contextlib
 import os
 import ssl
 import sys
@@ -16,6 +17,7 @@ from app.main import (
     DEFAULT_CORS_ORIGINS,
     _parse_cors_origins,
     _should_run_startup_task,
+    _wait_for_db,
     app,
 )
 
@@ -28,6 +30,18 @@ class _OkDB:
 class _FailDB:
     def execute(self, *_args, **_kwargs):
         raise RuntimeError("DB down")
+
+
+class _FlakyEngine:
+    def __init__(self, failures: int):
+        self.failures = failures
+        self.calls = 0
+
+    def connect(self):
+        self.calls += 1
+        if self.calls <= self.failures:
+            raise RuntimeError("DB down")
+        return contextlib.nullcontext(_OkDB())
 
 
 def _ok_get_db():
@@ -78,6 +92,17 @@ class HealthAndConfigTest(unittest.TestCase):
 
         with patch.dict(os.environ, {"APP_ENV": "development", "RUN_SEEDS": "false"}, clear=False):
             self.assertFalse(_should_run_startup_task("RUN_SEEDS"))
+
+    def test_wait_for_db_retries_until_ready(self):
+        flaky = _FlakyEngine(failures=2)
+        _wait_for_db(flaky, attempts=5, delay=0)
+        self.assertEqual(flaky.calls, 3)
+
+    def test_wait_for_db_raises_after_last_attempt(self):
+        flaky = _FlakyEngine(failures=5)
+        with self.assertRaisesRegex(RuntimeError, "No se pudo conectar a MySQL"):
+            _wait_for_db(flaky, attempts=2, delay=0)
+        self.assertEqual(flaky.calls, 2)
 
     def test_build_connect_args_ssl(self):
         with patch.dict(os.environ, {"DB_SSL": "false"}, clear=False):

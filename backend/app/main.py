@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from os import getenv
+import time
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI
@@ -7,9 +8,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi_pagination import add_pagination
 from sqlalchemy import text
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
-from app.config.db import get_db
+from app.config.db import engine, get_db
 from app.config.migrations import apply_migrations
 from app.routes.authorsRoutes import author
 from app.routes.authRoutes import auth
@@ -53,11 +55,43 @@ def _should_run_startup_task(env_var: str) -> bool:
     return _env_bool(env_var, default)
 
 
+def _validate_secrets() -> None:
+    missing = [
+        name
+        for name in ("SECRET_KEY", "SECRET_KEY_QR", "ALGORITHM")
+        if not (getenv(name) or "").strip()
+    ]
+    if missing:
+        raise RuntimeError(
+            "Faltan variables de seguridad: "
+            + ", ".join(missing)
+            + ". Configuralas en el entorno o en backend/.env."
+        )
+
+
+def _wait_for_db(db_engine: Engine = engine, attempts: int = 30, delay: float = 2.0) -> None:
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            with db_engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+            return
+        except Exception as exc:  # noqa: BLE001 - startup retry reports the last error
+            last_error = exc
+            if attempt < attempts:
+                time.sleep(delay)
+    raise RuntimeError(
+        f"No se pudo conectar a MySQL en {attempts} intentos: {last_error}"
+    )
+
+
 origins = _parse_cors_origins(getenv("CORS_ORIGINS"))
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    _validate_secrets()
+    _wait_for_db()
     if _should_run_startup_task("RUN_MIGRATIONS"):
         apply_migrations()
     if _should_run_startup_task("RUN_SEEDS"):

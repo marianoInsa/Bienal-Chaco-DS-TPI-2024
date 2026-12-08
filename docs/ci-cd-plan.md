@@ -3,7 +3,7 @@
 Este documento especifica la arquitectura y hoja de ruta técnica para implementar **CI/CD**, pruebas automatizadas, análisis estático (**Semgrep**), publicación en **GitHub Container Registry (GHCR)** y despliegue continuo en **Microsoft Azure** para el monorepo **Bienal Internacional de Escultura del Chaco** (`<owner>/<repo>`):
 
 - **Backend** ([backend/requirements.txt](../backend/requirements.txt)): Python 3.12, FastAPI 0.114, SQLAlchemy 2.0, PyMySQL, JWT (`python-jose`), `passlib`/`bcrypt`, Cloudinary y MySQL 8.
-- **Frontend** ([frontend/package.json](../frontend/package.json)): Next.js 14.2.12 (App Router y Server Actions), React 18, TypeScript 5, NextAuth v4, Tailwind CSS y Playwright 1.65.2.
+- **Frontend** ([frontend/package.json](../frontend/package.json)): Next.js 14.2.35 (App Router y Server Actions), React 18, TypeScript 5, NextAuth v4, Tailwind CSS y Playwright 1.65.2.
 
 **Objetivos:**
 1. Automatizar calidad, seguridad y pruebas en cada Pull Request y `push` a `main` mediante **GitHub Actions**.
@@ -18,15 +18,10 @@ Este documento especifica la arquitectura y hoja de ruta técnica para implement
 
 ## Resumen del Estado Actual (Baseline Técnico)
 
-- **CI/CD y testing:** No existe `.github/workflows/`. El backend cuenta solo con 2 suites `unittest` sin base de datos ([test_auth_roles.py](../backend/tests/test_auth_roles.py), [test_qr_security.py](../backend/tests/test_qr_security.py)) y sin `pytest` en [requirements.txt](../backend/requirements.txt). El frontend carece de tests unitarios. No hay suite de regresión contra MySQL 8. Existen 3 specs E2E en `../frontend/e2e/` (`auth.spec.ts`, `vote.spec.ts`, `qr-mobile.spec.ts`), pero [playwright.config.ts](../frontend/playwright.config.ts) fija `channel: "chrome"`.
-- **Contenerización ausente:** Solo existen manifiestos heredados ([backend/render.yaml](../backend/render.yaml), [frontend/render.yaml](../frontend/render.yaml)); faltan `Dockerfile`, `.dockerignore` y `docker-compose.ci.yml`. [next.config.mjs](../frontend/next.config.mjs) no habilita `output: "standalone"`. Existen residuos sin uso productivo ([backend/app/package.json](../backend/app/package.json), [package-lock.json](../package-lock.json)).
-- **Acoplamientos para CI y Azure:**
-  - [main.py](../backend/app/main.py) tiene `CORS` fijo a `localhost` y carece de `GET /health` que valide conectividad real con MySQL (`SELECT 1`).
-  - [db.py](../backend/app/config/db.py) no configura TLS/SSL ni `pool_pre_ping` (requerido para Azure Database for MySQL – Flexible Server con `require_secure_transport=ON`).
-  - [services.py](../backend/app/config/services.py) falla al importar si faltan `CLOUDINARY_*`, exigiendo valores dummy en jobs de CI sin subida de imágenes.
-  - `lifespan` en [main.py](../backend/app/main.py) ejecuta [migrations.py](../backend/app/config/migrations.py) y [seedAll.py](../backend/app/seeds/seedAll.py) en cada arranque; los triggers SQL requieren `log_bin_trust_function_creators = 1` y [seedServices.py](../backend/app/seeds/seedServices.py) inserta usuarios semilla con claves débiles, riesgoso en producción y multi-réplica.
-  - Las Server Actions de `frontend/src/app/` usan `NEXT_PUBLIC_API`, congelada por Next.js 14 en *build-time*; migrar a variable server-side runtime (`API_URL` con fallback) habilita imagen única entre entornos ([qrCode.tsx](../frontend/src/app/Esculturas/qrCode.tsx) ya hace fallback a `window.location.origin`).
-- **Baseline de seguridad:** Las rutas de escritura/admin ya aplican JWT/RBAC (`require_admin`, `require_qr_viewer`, `get_current_user`) y el registro público fuerza `rol = "votante"` ([authController.py](../backend/app/controllers/authController.py), [votosRoutes.py](../backend/app/routes/votosRoutes.py)). Resta ejecutar contenedores sin `root`, desactivar seeds automáticos en producción y activar gate SAST.
+- **CI/CD y testing:** `.github/workflows/ci-cd.yml` ejecuta Semgrep, lint, typecheck, unitarios, integración con MySQL 8.4, build, E2E con Playwright, publicación en GHCR y despliegue en Azure. Hay 3 specs E2E y tests unitarios/de integración en backend.
+- **Contenerización:** `backend/Dockerfile` y `frontend/Dockerfile` tienen targets `dev` y `prod`. `compose.yaml` levanta el stack local completo con MySQL, migraciones y seeds; `docker-compose.ci.yml` queda para CI.
+- **Acoplamientos resueltos:** `GET /health` valida MySQL, CORS y TLS son configurables, `RUN_MIGRATIONS`/`RUN_SEEDS` se apagan en producción, y el frontend lee `API_URL` en runtime.
+- **Deuda restante:** despliegue Render vs Azure sin decisión final; el documento de despliegue debe actualizarse cuando se cierre.
 
 ---
 

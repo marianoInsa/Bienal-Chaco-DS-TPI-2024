@@ -6,6 +6,7 @@ FROM base AS dev
 COPY package*.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY --chown=node:node . .
+RUN mkdir -p /app/.next && chown -R node:node /app
 USER node
 EXPOSE 3010
 CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0", "-p", "3010"]
