@@ -137,12 +137,12 @@ jobs:
       mysql:
         image: mysql:8.4
         env:
-          MYSQL_ROOT_PASSWORD: ci_root_pass
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: bienaldb
         ports:
           - 3306:3306
         options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pci_root_pass --silent"
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot --silent"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 15
@@ -165,14 +165,14 @@ jobs:
 
       - name: Enable MySQL trigger creation for non-SUPER sessions
         run: |
-          python -c "import pymysql; c = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='ci_root_pass'); c.cursor().execute('SET GLOBAL log_bin_trust_function_creators = 1'); c.commit(); c.close()"
+          python -c "import pymysql; c = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=''); c.cursor().execute('SET GLOBAL log_bin_trust_function_creators = 1'); c.commit(); c.close()"
 
       - name: Run integration and regression tests
         env:
           DB_HOST: "127.0.0.1"
           DB_PORT: "3306"
           DB_USER: "root"
-          DB_PASSWORD: "ci_root_pass"
+          DB_PASSWORD: ""
           DB_NAME: "bienaldb"
           DB_SSL: "false"
         run: pytest tests/integration -v
@@ -210,6 +210,16 @@ jobs:
           tags: bienal-frontend:ci
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Generate ephemeral CI secrets
+        run: |
+          {
+            echo "SECRET_KEY=$(openssl rand -hex 32)"
+            echo "SECRET_KEY_QR=$(openssl rand -hex 32)"
+            echo "CLOUDINARY_CLOUD_NAME=ci-cloud"
+            echo "CLOUDINARY_API_KEY=$(openssl rand -hex 16)"
+            echo "CLOUDINARY_API_SECRET=$(openssl rand -hex 16)"
+          } >> "$GITHUB_ENV"
 
       - name: Start ephemeral Compose CI stack
         run: |
