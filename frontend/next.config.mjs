@@ -10,7 +10,7 @@ const nextConfig = {
   output: "standalone",
   async headers() {
     return [
-      { source: "/ediciones/:path*", headers: staticAssetCache },
+      { source: "/ediciones/:file(.*\\.webp)", headers: staticAssetCache },
       { source: "/modelos3D/:path*", headers: staticAssetCache },
       { source: "/photos/:path*", headers: staticAssetCache },
       { source: "/parque2DeFebrero/:path*", headers: staticAssetCache },
