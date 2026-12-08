@@ -62,13 +62,13 @@ param runMigrations string = 'false'
 param runSeeds string = 'false'
 
 @description('Minimum backend replicas')
-param backendMinReplicas int = 0
+param backendMinReplicas int = 1
 
 @description('Maximum backend replicas')
 param backendMaxReplicas int = 2
 
 @description('Minimum frontend replicas')
-param frontendMinReplicas int = 0
+param frontendMinReplicas int = 1
 
 @description('Maximum frontend replicas')
 param frontendMaxReplicas int = 2

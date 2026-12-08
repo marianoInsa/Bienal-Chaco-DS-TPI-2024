@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Escultura } from "@/types";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export const columns: ColumnDef<Escultura>[] = [
@@ -114,9 +115,15 @@ export const columns: ColumnDef<Escultura>[] = [
               </DialogHeader>
               <div className="flex justify-center">
                 <img
-                  src={row.original.imagenes[0]?.url}
+                  src={
+                    row.original.imagenes[0]?.url
+                      ? cloudinaryUrl(row.original.imagenes[0].url, 200)
+                      : undefined
+                  }
                   alt="Detalle de imagen"
                   className="max-w-full max-h-96"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <DialogFooter>

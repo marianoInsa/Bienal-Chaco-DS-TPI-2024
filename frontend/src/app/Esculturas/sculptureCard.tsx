@@ -2,6 +2,7 @@
 import type { Escultura, Usuario } from "@/types";
 import { useState } from "react";
 import Modal from "./modal";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 
 type UserProps = {
   escultura: Escultura;
@@ -78,9 +79,11 @@ export default function SculptureCard({ escultura, usuario }: UserProps) {
 
         <div className="w-full h-[420px] relative group">
           <img
-            src={imageArray[currentImageIndex].url}
+            src={cloudinaryUrl(imageArray[currentImageIndex].url, 600)}
             alt={escultura.nombre_obra}
             className="w-full h-full object-cover"
+            loading="lazy"
+            decoding="async"
           />
 
           <div className="absolute inset-y-0 left-0 flex items-center">

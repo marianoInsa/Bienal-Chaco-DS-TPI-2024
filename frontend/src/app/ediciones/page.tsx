@@ -6,6 +6,8 @@ import { getEventoByEdicion, getEsculturasRandom, getRandomAutores } from "./act
 import { Eventos, Autor } from "@/types";
 import { ImageCarousel } from "@/components/carrusel/imageCarousel";
 import AutorCard from "../autores/AutorCard";
+import { AuthorCardSkeleton, CarouselSkeleton } from "@/components/skeletons/ContentSkeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function EdicionesPage() {
   const searchParams = useSearchParams();
@@ -13,6 +15,9 @@ export default function EdicionesPage() {
   const [evento, setEvento] = useState<Eventos | null>(null);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [autores, setAutores] = useState<Autor[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadedEdicion, setLoadedEdicion] = useState<string | null>(null);
+  const isPending = isLoading || loadedEdicion !== edicion;
 
   const imagenes = [
     '/parque2DeFebrero/imagen1.jpg',
@@ -22,32 +27,73 @@ export default function EdicionesPage() {
     '/parque2DeFebrero/imagen5.jpg',    
   ];
 
-  // Selecciona una imagen aleatoria
-  const imagenAleatoria = imagenes[Math.floor(Math.random() * imagenes.length)];
+  // Selecciona una imagen aleatoria (fija por montaje)
+  const [imagenAleatoria] = useState(
+    () => imagenes[Math.floor(Math.random() * imagenes.length)]
+  );
 
   useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    setEvento(null);
+    setImageUrls([]);
+    setAutores([]);
+
     const fetchData = async () => {
       try {
-        if (edicion) {
-          const eventoData = await getEventoByEdicion(edicion);
-          setEvento(eventoData);
+        const [eventoResult, urlsResult, autoresResult] = await Promise.allSettled([
+          edicion ? getEventoByEdicion(edicion) : Promise.resolve(null),
+          getEsculturasRandom(),
+          getRandomAutores(),
+        ]);
+
+        if (cancelled) return;
+
+        if (eventoResult.status === "fulfilled") {
+          setEvento(eventoResult.value);
+        } else {
+          console.error("Error al cargar el evento:", eventoResult.reason);
+          setEvento(null);
         }
-        const urls = await getEsculturasRandom();
-        setImageUrls(urls);
-        
-        const autoresData = await getRandomAutores();
-        setAutores(autoresData);
+
+        if (urlsResult.status === "fulfilled") {
+          setImageUrls(urlsResult.value);
+        } else {
+          console.error("Error al cargar las esculturas:", urlsResult.reason);
+          setImageUrls([]);
+        }
+
+        if (autoresResult.status === "fulfilled") {
+          setAutores(autoresResult.value);
+        } else {
+          console.error("Error al cargar los autores:", autoresResult.reason);
+          setAutores([]);
+        }
       } catch (error) {
-        console.error("Error al cargar los datos:", error);
+        if (!cancelled) {
+          console.error("Error al cargar los datos:", error);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+          setLoadedEdicion(edicion);
+        }
       }
     };
 
     fetchData();
+
+    return () => {
+      cancelled = true;
+    };
   }, [edicion]);
 
 
   return (
     <main className="min-h-screen">
+      <p role="status" aria-live="polite" className="sr-only">
+        {isPending ? "Cargando contenido..." : ""}
+      </p>
       {/* Carrusel y titulo */}
       <section className="relative min-h-screen flex flex-col items-center justify-center">
         {/* Imagen de fondo */}
@@ -65,13 +111,21 @@ export default function EdicionesPage() {
         
         {/* Contenido */}
         <div className="relative z-10 container mx-auto px-4 text-white pt-8">
-            <h1 className="text-6xl font-bold text-center underline">
-                {evento ? evento.nombre : "Bienal de Escultura"}
-            </h1>
+            {isPending && edicion ? (
+              <Skeleton className="h-14 w-2/3 mx-auto" />
+            ) : (
+              <h1 className="text-6xl font-bold text-center underline">
+                  {evento ? evento.nombre : "Bienal de Escultura"}
+              </h1>
+            )}
             
             {/* Carrusel */}
             <div className="w-full">
-            {imageUrls.length > 0 && <ImageCarousel images={imageUrls} />}
+            {isPending ? (
+              <CarouselSkeleton />
+            ) : imageUrls.length > 0 ? (
+              <ImageCarousel images={imageUrls} />
+            ) : null}
             </div>
         </div>
       </section>
@@ -80,11 +134,23 @@ export default function EdicionesPage() {
       <section className="container mx-auto">
         <div className="text-center py-8 bg-black">
             <h2 className="text-4xl font-bold text-white mb-4 underline ">
-            {evento ? evento.tematica : "Cargando temática..."}
+            {isPending ? "Cargando temática..." : evento ? evento.tematica : "Temática no disponible"}
             </h2>
-            <p className="text-gray-200 text-justify leading-relaxed max-w-4xl mx-auto">
-            {evento ? evento.descripcion : "Cargando descripción..."}
-            </p>
+            {isPending && edicion ? (
+              <div className="max-w-4xl mx-auto space-y-2" aria-hidden="true" aria-busy="true">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+            ) : (
+              <p className="text-gray-200 text-justify leading-relaxed max-w-4xl mx-auto">
+              {evento
+                ? evento.descripcion
+                : edicion
+                  ? "Información no disponible para esta edición."
+                  : "Seleccioná una edición para ver su información."}
+              </p>
+            )}
         </div>
 
         {/* Podio de Autores */}
@@ -94,7 +160,7 @@ export default function EdicionesPage() {
             <div className="text-center mb-2">
                 <span className="text-2xl font-bold text-red-500">🥈 Puesto</span>
             </div>
-            <AutorCard autor={autores[1]} />
+            {isPending ? <AuthorCardSkeleton /> : autores[1] ? <AutorCard autor={autores[1]} /> : null}
             </div>
 
             {/* 1er Puesto - Más alto */}
@@ -102,7 +168,7 @@ export default function EdicionesPage() {
             <div className="text-center mb-2">
                 <span className="text-2xl font-bold text-red-500">🥇 Puesto</span>
             </div>
-            <AutorCard autor={autores[0]} />
+            {isPending ? <AuthorCardSkeleton /> : autores[0] ? <AutorCard autor={autores[0]} /> : null}
             </div>
 
             {/* 3er Puesto */}
@@ -110,7 +176,7 @@ export default function EdicionesPage() {
             <div className="text-center mb-2">
                 <span className="text-2xl font-bold text-black">🥉 Puesto</span>
             </div>
-            <AutorCard autor={autores[2]} />
+            {isPending ? <AuthorCardSkeleton /> : autores[2] ? <AutorCard autor={autores[2]} /> : null}
             </div>
         </div>
         </section>

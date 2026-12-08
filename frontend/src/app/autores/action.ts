@@ -1,5 +1,6 @@
 "use server";
 import { Autor, AutorPaginatedResponse } from "@/types";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { getAuthHeaders } from "@/lib/auth";
 import { getApiUrl } from "@/lib/api";
 
@@ -11,17 +12,29 @@ const handleResponse = async (response: Response) => {
   return response.json();
 };
 
-export const getAutores = async (pageNumber = 1) => {
-  try {
-    const url = `${getApiUrl()}/autores?page=${pageNumber}`;
-    const response = await fetch(url);
-    const data = (await handleResponse(response)).items as Autor[];
-    return data;
-  } catch (error) {
-    console.error(error);
-    throw new Error(`Error fetching authors: ${error}`);
-  }
-};
+const fetchAutores = unstable_cache(
+  async (pageNumber: number): Promise<Autor[]> => {
+    try {
+      const url = `${getApiUrl()}/autores?page=${pageNumber}`;
+      const response = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      const data = (await handleResponse(response)).items as Autor[];
+      return data;
+    } catch (error) {
+      console.error(error);
+      throw new Error(`Error fetching authors: ${error}`);
+    }
+  },
+  ["autores"],
+  { revalidate: 300, tags: ["autores"] },
+);
+
+export const getAutores = async (pageNumber = 1) => fetchAutores(pageNumber);
 
 
 export const createAutor = async (autor: Autor) => {
@@ -35,7 +48,10 @@ export const createAutor = async (autor: Autor) => {
       },
       body: JSON.stringify(autor),
     });
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    revalidateTag("autores");
+    revalidateTag("esculturas");
+    return data;
   } catch (error) {
     console.error(error);
     throw new Error(`Error creating author: ${error}`);
@@ -53,7 +69,10 @@ export const updateAutor = async (id: number, autor: Autor) => {
       },
       body: JSON.stringify(autor),
     });
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    revalidateTag("autores");
+    revalidateTag("esculturas");
+    return data;
   } catch (error) {
     console.error(error);
     throw new Error(`Error updating author: ${error}`);
@@ -68,6 +87,8 @@ export const deleteAutor = async (id: number) => {
       headers: await getAuthHeaders(),
     });
     await handleResponse(response);
+    revalidateTag("autores");
+    revalidateTag("esculturas");
   } catch (error) {
     console.error(error);
     throw new Error(`Error deleting author: ${error}`);

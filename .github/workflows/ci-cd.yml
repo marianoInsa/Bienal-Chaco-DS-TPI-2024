@@ -185,6 +185,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -284,6 +286,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Verify LFS model asset is materialized
+        working-directory: frontend/public/modelos3D
+        run: |
+          set -euo pipefail
+          FILE=este.obj.glb
+          SIZE=$(stat -c%s "$FILE")
+          FIRST=$(head -c 13 "$FILE" | tr -d '\0')
+          if [ "$SIZE" -lt 1000 ] || [ "$FIRST" = "version https" ]; then
+            echo "::error::$FILE is not a real model ($SIZE bytes); model-viewer would fail to load it."
+            exit 1
+          fi
+          echo "$FILE OK ($SIZE bytes)"
 
       - name: Set short SHA tag and lowercase owner
         id: meta

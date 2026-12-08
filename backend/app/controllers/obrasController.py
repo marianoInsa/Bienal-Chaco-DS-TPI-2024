@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi_pagination.ext.sqlalchemy import paginate
@@ -12,11 +12,17 @@ from app.controllers.authorsController import AuthorController
 
 class ObraController:
     def get_obras(db: Session, params: Params):
-        obras = db.query(ObrasModel).filter(ObrasModel.deleted_at == None)
+        obras = db.query(ObrasModel).options(
+            selectinload(ObrasModel.imagenes),
+            joinedload(ObrasModel.autor),
+        ).filter(ObrasModel.deleted_at == None)
         return paginate(obras, params)
     
     def get_obra_by_id(id: int, db: Session):
-        obra = db.query(ObrasModel).filter(ObrasModel.id == id).one_or_none()
+        obra = db.query(ObrasModel).options(
+            selectinload(ObrasModel.imagenes),
+            joinedload(ObrasModel.autor),
+        ).filter(ObrasModel.id == id).one_or_none()
         if obra is None:
             raise HTTPException(status_code=404, detail="Obra no encontrada")
         elif obra.deleted_at is not None:
@@ -27,7 +33,10 @@ class ObraController:
         # Crea patrones para la búsqueda con Regex
         nombre_pattern = f"%{nombre_obra}%" if nombre_obra else "%"
         
-        obra = db.query(ObrasModel).filter(ObrasModel.nombre_obra.ilike(nombre_pattern)).one_or_none()
+        obra = db.query(ObrasModel).options(
+            selectinload(ObrasModel.imagenes),
+            joinedload(ObrasModel.autor),
+        ).filter(ObrasModel.nombre_obra.ilike(nombre_pattern)).one_or_none()
         if obra is None:
             raise HTTPException(status_code=404, detail="Obra no encontrada")
         elif obra.deleted_at is not None:
@@ -39,7 +48,10 @@ class ObraController:
         # buscar el id del autor
         author = AuthorController.get_author_by_name_and_lastname(nombre, apellido, db)
         
-        obra = db.query(ObrasModel).filter(ObrasModel.autor_id == author.id, ObrasModel.deleted_at == None)
+        obra = db.query(ObrasModel).options(
+            selectinload(ObrasModel.imagenes),
+            joinedload(ObrasModel.autor),
+        ).filter(ObrasModel.autor_id == author.id, ObrasModel.deleted_at == None)
         if obra is None:
             raise HTTPException(status_code=404, detail="Obras no encontradas")
         return paginate(obra, params)

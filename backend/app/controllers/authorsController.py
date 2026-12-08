@@ -6,17 +6,17 @@ from app.models.authorsModel import AuthorModel
 from fastapi import HTTPException
 from fastapi_pagination.ext.sqlalchemy import paginate
 from fastapi_pagination import Params
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 
 class AuthorController:
 
     def get_authors(db: Session, params: Params):
-        autores = db.query(AuthorModel).filter(AuthorModel.deleted_at == None)
+        autores = db.query(AuthorModel).options(selectinload(AuthorModel.contactos)).filter(AuthorModel.deleted_at == None)
         return paginate(autores, params)
 
     def get_author_by_id(id: int, db: Session):
-        author = db.query(AuthorModel).filter(AuthorModel.id == id).one_or_none()
+        author = db.query(AuthorModel).options(selectinload(AuthorModel.contactos)).filter(AuthorModel.id == id).one_or_none()
         if author is None:
             raise HTTPException(status_code=404, detail="Autor no encontrado")
         elif author.deleted_at is not None:
@@ -28,7 +28,7 @@ class AuthorController:
         nombre_pattern = f"%{nombre}%" if nombre else "%"
         apellido_pattern = f"%{apellido}%" if apellido else "%"
         
-        author = db.query(AuthorModel).filter(
+        author = db.query(AuthorModel).options(selectinload(AuthorModel.contactos)).filter(
             or_(
                 AuthorModel.nombre.ilike(nombre_pattern),
                 AuthorModel.apellido.ilike(apellido_pattern)

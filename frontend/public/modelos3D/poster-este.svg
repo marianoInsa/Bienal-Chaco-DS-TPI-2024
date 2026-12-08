@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Bienal del Chaco 2024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12061f"/>
+      <stop offset="0.55" stop-color="#2e1065"/>
+      <stop offset="1" stop-color="#0b0410"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.5">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.55"/>
+      <stop offset="0.65" stop-color="#7c3aed" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ede9fe"/>
+      <stop offset="0.45" stop-color="#c4b5fd"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="stoneShade" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c1d95" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#1e0b2e" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#glow)"/>
+
+  <ellipse cx="400" cy="640" rx="190" ry="26" fill="#0b0410" opacity="0.6"/>
+
+  <!-- Abstract sculpture silhouette -->
+  <g>
+    <path d="M400 130 C470 150 486 214 462 268 C444 309 404 330 398 372 C391 421 441 442 470 474 C509 517 500 592 452 625 C425 644 391 650 360 641 C309 627 285 578 297 532 C309 486 353 464 360 424 C368 380 330 352 318 311 C302 254 330 176 400 130 Z" fill="url(#stone)"/>
+    <path d="M400 130 C470 150 486 214 462 268 C444 309 404 330 398 372 C391 421 441 442 470 474 C509 517 500 592 452 625 C460 566 430 528 398 496 C362 460 356 420 362 380 C368 338 404 318 414 274 C426 222 420 166 400 130 Z" fill="url(#stoneShade)" opacity="0.75"/>
+    <path d="M351 205 C334 258 344 296 372 322 C340 345 324 380 335 414 C348 456 388 470 384 512 C380 552 344 572 330 606" fill="none" stroke="#ede9fe" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round"/>
+    <path d="M447 218 C468 268 458 306 430 334 C460 356 474 394 462 430" fill="none" stroke="#4c1d95" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <text x="400" y="700" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="52" fill="#ede9fe" letter-spacing="2">Bienal del Chaco</text>
+  <text x="400" y="752" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#c4b5fd" letter-spacing="8">2024</text>
+</svg>
