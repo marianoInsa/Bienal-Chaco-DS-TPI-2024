@@ -1,16 +1,25 @@
 /**
- * Inserts Cloudinary delivery transformations (f_auto, q_auto, width) into an
- * uploaded image URL. URLs that are not Cloudinary uploads are returned as-is.
+ * Inserts Cloudinary delivery transformations (f_auto, q_auto, c_limit, width)
+ * into an uploaded image URL. URLs that are not unsigned Cloudinary uploads are
+ * returned unchanged.
  */
-export function cloudinaryUrl(url: string, width: number): string {
-  if (!url || !url.includes("/image/upload/")) return url;
+const TRANSFORM_KEY =
+  /^(?:a|ar|b|c|co|dpr|e|f|fl|g|h|if|l|o|q|r|t|u|w|x|y|z)_/;
 
-  const rest = url.slice(url.indexOf("/image/upload/") + "/image/upload/".length);
-  // A transform segment already present looks like "w_400/..." or "f_auto,q_auto/...".
-  if (/^[a-z]+_[^/]+/.test(rest)) return url;
+export function cloudinaryUrl(url: string, width: number): string {
+  const marker = "/image/upload/";
+  if (!url || !url.includes(marker)) return url;
+
+  const rest = url.slice(url.indexOf(marker) + marker.length);
+
+  // Signed uploads already carry their signature; inserting a transform breaks them.
+  if (rest.startsWith("s--")) return url;
+
+  // Only the first path segment can be a transformation; a public id is never one.
+  if (TRANSFORM_KEY.test(rest.split("/")[0])) return url;
 
   return url.replace(
-    "/image/upload/",
-    `/image/upload/f_auto,q_auto,w_${width}/`,
+    marker,
+    `/image/upload/f_auto,q_auto,c_limit,w_${width}/`,
   );
 }
