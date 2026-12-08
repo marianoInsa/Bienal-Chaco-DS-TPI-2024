@@ -1,27 +1,34 @@
 "use server";
 import { EsculturaPaginatedResponse } from "@/types";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSessionUser, getAuthHeaders } from "@/lib/auth";
 import { getApiUrl } from "@/lib/api";
 
+const fetchEsculturas = unstable_cache(
+  async (pageNumber: number): Promise<EsculturaPaginatedResponse> => {
+    const url = `${getApiUrl()}/obras?page=${pageNumber}&size=50`;
+    const response = await fetch(url, {
+      method: "GET", // Cambiado a GET para mayor compatibilidad
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+    });
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: ${response.statusText}`);
+    }
+
+    return response.json();
+  },
+  ["esculturas"],
+  { revalidate: 300, tags: ["esculturas"] },
+);
+
 export const getEsculturas = async (
   pageNumber = 1,
-): Promise<EsculturaPaginatedResponse> => {
-  const url = `${getApiUrl()}/obras?page=${pageNumber}&size=50`;
-  const response = await fetch(url, {
-    method: "GET", // Cambiado a GET para mayor compatibilidad
-    next: { revalidate: 300 },
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`Error ${response.status}: ${response.statusText}`);
-  }
-
-  return response.json();
-};
+): Promise<EsculturaPaginatedResponse> => fetchEsculturas(pageNumber);
 
 export const getQRToken = async (obraId: number) => {
   const url = `${getApiUrl()}/qr?obra_id=${obraId}`;
@@ -105,6 +112,7 @@ export const postVote = async (
       throw new Error("Error al enviar el voto");
     }
 
+    revalidateTag("esculturas");
     return await response.json();
   } catch (error) {
     console.error("Error:", error);

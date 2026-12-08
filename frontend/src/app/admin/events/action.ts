@@ -1,5 +1,6 @@
 "use server";
 import { Eventos } from "@/types";
+import { revalidateTag } from "next/cache";
 import { getAuthHeaders } from "@/lib/auth";
 import { getApiUrl } from "@/lib/api";
 
@@ -35,6 +36,7 @@ export const createEvento = async (evento: Eventos) => {
       body: JSON.stringify(evento),
     });
     const data = await handleResponse(response) as Eventos;
+    revalidateTag("eventos");
     return data;
   } catch (error) {
     console.error(error);

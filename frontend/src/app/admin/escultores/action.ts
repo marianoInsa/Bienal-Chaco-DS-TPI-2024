@@ -1,5 +1,6 @@
 "use server";
 import { Autor } from "@/types";
+import { revalidateTag } from "next/cache";
 import { getAuthHeaders } from "@/lib/auth";
 import { getApiUrl } from "@/lib/api";
 
@@ -34,7 +35,10 @@ export const createAutor = async (autor: Autor) => {
       },
       body: JSON.stringify(autor),
     });
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    revalidateTag("autores");
+    revalidateTag("esculturas");
+    return data;
   } catch (error) {
     console.error(error);
     throw new Error(`Error creating author: ${error}`);
@@ -52,7 +56,10 @@ export const updateAutor = async (id: number, autor: Autor) => {
       },
       body: JSON.stringify(autor),
     });
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    revalidateTag("autores");
+    revalidateTag("esculturas");
+    return data;
   } catch (error) {
     console.error(error);
     throw new Error(`Error updating author: ${error}`);
@@ -67,6 +74,8 @@ export const deleteAutor = async (id: number) => {
       headers: await getAuthHeaders(),
     });
     await handleResponse(response);
+    revalidateTag("autores");
+    revalidateTag("esculturas");
   } catch (error) {
     console.error(error);
     throw new Error(`Error deleting author: ${error}`);
