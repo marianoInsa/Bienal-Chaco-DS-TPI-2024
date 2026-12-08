@@ -4,12 +4,18 @@ import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
+import { cloudinaryUrl } from "@/lib/cloudinary";
+import { CarouselSkeleton } from "@/components/skeletons/ContentSkeletons";
 
 interface CarouselProps {
   images: string[];
 }
 
 export function ImageCarousel({ images }: CarouselProps) {
+  if (images.length === 0) {
+    return <CarouselSkeleton />;
+  }
+
   return (
     <div className="relative w-full h-[500px]">
       <div className="relative z-10">
@@ -32,10 +38,11 @@ export function ImageCarousel({ images }: CarouselProps) {
                   <Card className="h-[50vh] w-[53vh] mx-auto flex flex-col items-center border-0">
                     <CardContent className="w-full h-full relative p-0">
                       <img
-                        src={image}
+                        src={cloudinaryUrl(image, 800)}
                         alt={`Imagen ${index + 1}`}
                         className="w-full h-full object-cover"
                         loading="lazy"
+                        decoding="async"
                       />
                       <div className="absolute inset-0 bg-black/30 hover:bg-black/0 transition-all duration-300" />
                     </CardContent>
