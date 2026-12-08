@@ -9,7 +9,7 @@ function SubmitButton() {
     <button
       disabled={pending}
       type="submit"
-      className="disabled:bg-gray-400 bg-blue-500 text-white p-2 rounded"
+      className="disabled:bg-gray-400 bg-blue-600 text-white p-2 rounded"
     >
       Iniciar sesión
     </button>
@@ -29,6 +29,7 @@ export default function LoginForm({ next }: { next: string }) {
             type="email"
             placeholder="Email"
             name="correo"
+            autoComplete="email"
             className="border p-2 rounded"
             required
           />
@@ -36,6 +37,7 @@ export default function LoginForm({ next }: { next: string }) {
             type="password"
             placeholder="Contraseña"
             name="contrasenia_hasheada"
+            autoComplete="current-password"
             className="border p-2 rounded"
             required
           />
@@ -48,7 +50,7 @@ export default function LoginForm({ next }: { next: string }) {
         </form>
         <Link
           href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
-          className="mt-4 text-blue-500 underline"
+          className="mt-4 text-blue-600 underline"
         >
           Crear una cuenta
         </Link>

@@ -1,5 +1,6 @@
 "use client";
 import type { Autor } from "@/types";
+import Image from "next/image";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 
 interface AutorProps {
@@ -12,13 +13,13 @@ export function AutorCard({ autor }: AutorProps) {
   return (
     <div className="bg-white border rounded-lg w-full max-w-sm overflow-hidden hover:shadow-lg transition-shadow">
       {/* Imagen - Arriba */}
-      <div className="w-full h-[400px]">
-        <img
+      <div className="relative w-full h-[400px]">
+        <Image
           src={cloudinaryUrl(autor.url, 400)}
           alt={`${autor.nombre} ${autor.apellido}`}
-          className="w-full h-full object-cover"
-          loading="lazy"
-          decoding="async"
+          fill
+          sizes="(min-width: 768px) 33vw, 100vw"
+          className="object-cover"
         />
       </div>
 

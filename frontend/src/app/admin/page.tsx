@@ -36,15 +36,15 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="bg-white shadow-lg rounded-lg p-6">
           <h2 className="text-lg font-semibold text-gray-700">Total de Autores</h2>
-          <p className="text-3xl font-bold text-blue-500">{autores.length}</p>
+          <p className="text-3xl font-bold text-blue-600">{autores.length}</p>
         </div>
         <div className="bg-white shadow-lg rounded-lg p-6">
           <h2 className="text-lg font-semibold text-gray-700">Total de Eventos</h2>
-          <p className="text-3xl font-bold text-green-500">{eventos.length}</p>
+          <p className="text-3xl font-bold text-green-600">{eventos.length}</p>
         </div>
         <div className="bg-white shadow-lg rounded-lg p-6">
           <h2 className="text-lg font-semibold text-gray-700">Total de Esculturas</h2>
-          <p className="text-3xl font-bold text-red-500">{esculturas?.items.length || 0}</p>
+          <p className="text-3xl font-bold text-red-600">{esculturas?.items.length || 0}</p>
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export default function Home() {
                 <li key={autor.id} className="text-gray-600">{autor.nombre}</li>
               ))}
             </ul>
-            <button className="mt-4 text-blue-500 hover:underline">
+            <button className="mt-4 text-blue-600 hover:underline">
               <a href="/admin/escultores">Ver más</a>
             </button>
           </div>
@@ -72,7 +72,7 @@ export default function Home() {
                 <li key={evento.edicion} className="text-gray-600">{evento.nombre}</li>
               ))}
             </ul>
-            <button className="mt-4 text-blue-500 hover:underline">
+            <button className="mt-4 text-blue-600 hover:underline">
               <a href="/admin/events">Ver más</a>
             </button>
           </div>
@@ -84,7 +84,7 @@ export default function Home() {
                 <li key={escultura.id} className="text-gray-600">{escultura.nombre_obra}</li>
               ))}
             </ul>
-            <button className="mt-4 text-blue-500 hover:underline">
+            <button className="mt-4 text-blue-600 hover:underline">
               <a href="/admin/esculturas">Ver más</a>
             </button>
           </div>

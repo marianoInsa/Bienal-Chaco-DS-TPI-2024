@@ -34,7 +34,7 @@ export default function AdminLayout({
   const pathname = usePathname();
 
   // Obtener el nombre de la página actual o una versión predeterminada
-  const currentPageName = pageNames[pathname] || "Página Desconocida";
+  const currentPageName = pageNames[pathname] ?? "Administración";
 
   return (
     <>

@@ -81,7 +81,7 @@ export const EventoModal: React.FC<ModalProps> = ({ isOpen, onClose, onSave }) =
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
       <div className="bg-white p-6 rounded-lg shadow-md w-96">
         <h2 className="text-xl font-bold mb-4">Crear Evento</h2>
-        {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
+        {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="edicion" className="block text-sm font-medium">
@@ -190,7 +190,7 @@ export const EventoModal: React.FC<ModalProps> = ({ isOpen, onClose, onSave }) =
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
             >
               Guardar
             </button>

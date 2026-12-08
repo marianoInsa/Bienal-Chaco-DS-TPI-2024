@@ -53,10 +53,11 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>
             <Image
-              width={120}
+              width={119}
               height={40}
-              src="/bienal-del-chaco.jpg"
+              src="/logo-header.png"
               alt="Bienal del Chaco"
+              className="invert"
             />
           </SidebarGroupLabel>
           <SidebarGroupContent className="py-4">

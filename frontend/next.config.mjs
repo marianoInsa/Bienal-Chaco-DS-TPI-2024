@@ -8,13 +8,28 @@ const staticAssetCache = [
 
 const nextConfig = {
   output: "standalone",
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+    ],
+  },
   async headers() {
     return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       { source: "/ediciones/:file(.*\\.webp)", headers: staticAssetCache },
       { source: "/modelos3D/:path*", headers: staticAssetCache },
       { source: "/photos/:path*", headers: staticAssetCache },
       { source: "/parque2DeFebrero/:path*", headers: staticAssetCache },
-      { source: "/fonts/:path*", headers: staticAssetCache },
     ];
   },
 };
