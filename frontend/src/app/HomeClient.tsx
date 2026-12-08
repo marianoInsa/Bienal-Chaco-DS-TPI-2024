@@ -1,14 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { ImageCarousel } from "@/components/carrusel/imageCarousel";
-import { ModelSkeleton } from "@/components/skeletons/ContentSkeletons";
-
-const Model = dynamic(() => import("@/components/Model"), {
-  ssr: false,
-  loading: () => <ModelSkeleton />,
-});
+import HeroSculpture from "@/components/HeroSculpture";
 
 interface HomeClientProps {
   initialImages: string[];
@@ -20,24 +14,28 @@ export default function HomeClient({ initialImages, edition }: HomeClientProps) 
     <div className="w-full h-screen overflow-hidden">
       <div className="w-full h-screen overflow-y-scroll snap-y snap-proximity scrollbar-none scroll-smooth">
         {/* Primera sección - Bienal del Chaco */}
+        <section className="relative h-[calc(100vh-56px)] min-h-[520px] w-full snap-start overflow-hidden bg-black">
+          <HeroSculpture />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.55)_34%,rgba(0,0,0,0.1)_62%,rgba(0,0,0,0)_80%)] max-lg:bg-[linear-gradient(180deg,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.35)_34%,rgba(0,0,0,0)_62%)]"
+          />
 
-        <div className="min-h-screen w-full flex flex-col lg:flex-row items-center justify-center snap-start moving-background px-4 py-8">
-          {/* Texto de la Bienal */}
-         <div className="text-center lg:text-left mb-6 lg:mb-0 lg:mr-8">
-          <h3 className="text-4xl sm:text-5xl md:text-6xl font-bold font-libre mb-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-            <span>Bienal del </span>
-            <span className="italic">Chaco</span>
-          </h3>
-           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-libre bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-              {edition ?? "Escultura"}
+          <div className="relative z-10 flex h-full flex-col justify-start px-6 pt-10 sm:px-10 lg:justify-center lg:px-16 lg:pt-0">
+            <h1 className="font-libre text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+              <span className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                Bienal del
+                <br />
+                <span className="italic">Chaco</span>
+              </span>
             </h1>
-         </div>
-
-        {/* Modelo 3D */}
-        <div className="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg">
-          <Model />
-        </div>
-      </div>
+            {edition && (
+              <p className="mt-4 font-libre text-xl text-white/70 sm:text-2xl">
+                Edición {edition}
+              </p>
+            )}
+          </div>
+        </section>
 
           {/* Segunda sección - Nuestras Esculturas y Carrusel */}
       <div className="h-screen w-full flex flex-col snap-start">
