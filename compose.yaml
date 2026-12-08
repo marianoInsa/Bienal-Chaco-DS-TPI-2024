@@ -6,14 +6,14 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_ROOT_PASSWORD: devroot
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?define DB_PASSWORD en .env}
       MYSQL_DATABASE: bienaldb
     volumes:
       - mysql-data:/var/lib/mysql
     ports:
       - "127.0.0.1:3307:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pdevroot --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -30,22 +30,22 @@ services:
       RUN_SEEDS: "true"
       CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
       DB_USER: root
-      DB_PASSWORD: devroot
+      DB_PASSWORD: ${DB_PASSWORD:?define DB_PASSWORD en .env}
       DB_HOST: db
       DB_PORT: "3306"
       DB_NAME: bienaldb
       DB_SSL: "false"
-      SECRET_KEY: dev-only-session-secret-change-me
-      SECRET_KEY_QR: dev-only-qr-secret-change-me
+      SECRET_KEY: ${SECRET_KEY:?define SECRET_KEY en .env}
+      SECRET_KEY_QR: ${SECRET_KEY_QR:?define SECRET_KEY_QR en .env}
       ALGORITHM: HS256
       ACCESS_TOKEN_EXPIRE_MINUTES: "60"
-      CLOUDINARY_CLOUD_NAME: dev-placeholder
-      CLOUDINARY_API_KEY: dev-placeholder
-      CLOUDINARY_API_SECRET: dev-placeholder
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:?define CLOUDINARY_CLOUD_NAME en .env}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:?define CLOUDINARY_API_KEY en .env}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?define CLOUDINARY_API_SECRET en .env}
     volumes:
       - ./backend/app:/app/app
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -67,7 +67,7 @@ services:
     environment:
       API_URL: http://backend:8000
       NEXT_PUBLIC_API: http://127.0.0.1:8000
-      SECRET_KEY: dev-only-session-secret-change-me
+      SECRET_KEY: ${SECRET_KEY:?define SECRET_KEY en .env}
       NEXT_PUBLIC_APP_URL: ""
       WATCHPACK_POLLING: "true"
       NEXT_TELEMETRY_DISABLED: "1"

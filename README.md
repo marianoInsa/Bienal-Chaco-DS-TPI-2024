@@ -83,19 +83,22 @@ def verify_qr_token(token: str):
 
 ## 💻 Desarrollo local
 
-### Requisito
+### Requisitos
 
-- Docker con Compose v2.
+- Docker con Compose v2 (o un runtime compatible).
+- Node.js 20 o superior, solo para el wrapper de arranque.
 
-No hace falta instalar MySQL, Python ni Node en el host, ni crear un entorno virtual, ni editar archivos `.env`.
+No hace falta instalar MySQL ni Python en el host, ni crear un entorno virtual, ni editar archivos `.env`.
 
 ### Arranque
 
 ```sh
-docker compose up --build
+node scripts/dev.mjs
 ```
 
-La primera ejecución compila las imágenes y tarda unos minutos. Las siguientes son inmediatas.
+La primera vez genera `.env` con contraseñas y claves aleatorias de desarrollo, compila las imágenes y tarda unos minutos. Las siguientes son inmediatas.
+
+También podés usar `docker compose up --build` después de que `.env` exista.
 
 Una vez arriba:
 
@@ -118,20 +121,20 @@ El registro público siempre crea usuarios con rol `votante`.
 
 ```sh
 # Ver logs
-docker compose logs -f
+node scripts/dev.mjs logs -f
 
 # Bajar los servicios
-docker compose down
+node scripts/dev.mjs down
 
 # Borrar también la base de datos y volver a sembrar
-docker compose down -v
-docker compose up --build
+node scripts/dev.mjs down -v
+node scripts/dev.mjs
 
 # Reconstruir después de cambiar package.json o requirements.txt
-docker compose up --build
+node scripts/dev.mjs up --build
 ```
 
-Los secretos del compose son solo para desarrollo. En producción se configuran por variables de entorno y los seeds quedan apagados.
+Los secretos de `.env` son solo para desarrollo. En producción se configuran por variables de entorno y los seeds quedan apagados.
 
 ### Probar QR desde el celular
 

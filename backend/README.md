@@ -7,12 +7,12 @@ Backend del sistema de gestión de la Bienal Internacional de Escultura del Chac
 El backend no se levanta solo: forma parte del stack de Compose de la raíz.
 
 ```sh
-docker compose up --build
+node scripts/dev.mjs
 ```
 
-Eso levanta MySQL 8.4, aplica migraciones, carga los seeds y publica la API en <http://127.0.0.1:8000>. Documentación interactiva: <http://127.0.0.1:8000/docs>.
+Eso genera `.env` con secretos aleatorios, levanta MySQL 8.4, aplica migraciones, carga los seeds y publica la API en <http://127.0.0.1:8000>. Documentación interactiva: <http://127.0.0.1:8000/docs>.
 
-No hace falta crear la base a mano ni editar `.env`: el compose trae valores de desarrollo.
+No hace falta crear la base a mano ni editar `.env`.
 
 ### Credenciales semilla
 
@@ -35,7 +35,8 @@ Los de integración usan el MySQL del compose, publicado en `127.0.0.1:3307`:
 
 ```sh
 $env:DB_HOST="127.0.0.1"; $env:DB_PORT="3307"; $env:DB_USER="root"
-$env:DB_PASSWORD="devroot"; $env:DB_NAME="bienaldb"; $env:DB_SSL="false"
+$env:DB_PASSWORD=(Get-Content ..\.env | Select-String '^DB_PASSWORD=').Line.Split('=',2)[1]
+$env:DB_NAME="bienaldb"; $env:DB_SSL="false"
 .venv/Scripts/python.exe -m pytest tests/integration -q
 ```
 
@@ -55,5 +56,5 @@ Variables principales:
 Agregá la dependencia a `requirements.txt` con versión fija (`==`) y reconstruí:
 
 ```sh
-docker compose up --build
+node scripts/dev.mjs up --build
 ```
