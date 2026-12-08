@@ -28,8 +28,8 @@ pantalla, cambia de forma sola y deja el título como única voz de la marca.
 
 ### Arte (canvas 2D)
 
-- ~5.300 puntos en desktop (92×58), ~2.400 en móvil (64×38), en 3 capas de
-  profundidad con blend aditivo.
+- ~5.300 puntos en desktop (92×58), ~2.400 en móvil (64×38), con profundidad
+  simulada por tamaño y alfa en 14 niveles y blend aditivo.
 - Cuatro vistas paramétricas de la misma "materia": Vasija, Columna, Nudo,
   Onda. Cada vista se centra y normaliza al mismo volumen; el morph interpola
   las mismas coordenadas `(u,v)`.
@@ -37,7 +37,8 @@ pantalla, cambia de forma sola y deja el título como única voz de la marca.
 - Cámara: rotación continua 0,22 rad/s, inclinación fija y paralaje con el
   puntero (lerp 0.06, solo `pointer: fine`).
 - Nitidez: `devicePixelRatio` limitado a 2; pausa con `visibilitychange`;
-  `prefers-reduced-motion` deja una vista fija, sin morph ni rotación.
+  `prefers-reduced-motion` deja una vista fija: sin morph, sin rotación, sin
+  paralaje y detiene el loop de render.
 
 ### Archivos
 
@@ -80,5 +81,4 @@ pantalla, cambia de forma sola y deja el título como única voz de la marca.
 
 ## Pendientes (fuera de esta entrega)
 
-- Commit atómico de `HeroSculpture.tsx` + `HomeClient.tsx` (espera aprobación).
 - Limpieza de residuos sin versionar: `.impeccable/`, `frontend/probe-hero.mjs`.
