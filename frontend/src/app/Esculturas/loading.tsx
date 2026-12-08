@@ -1,12 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingStatus } from "@/components/ui/loading-status";
 import { SculptureCardSkeleton } from "@/components/skeletons/ContentSkeletons";
 
 export default function Loading() {
   return (
     <div className="container mx-auto px-4">
-      <p role="status" aria-live="polite" className="sr-only">
-        Cargando esculturas...
-      </p>
+      <LoadingStatus message="Cargando esculturas..." />
       <div className="max-w-xl mx-auto mt-8">
         <Skeleton className="h-10 w-full max-w-md mx-auto" />
       </div>

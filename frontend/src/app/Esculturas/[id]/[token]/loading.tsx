@@ -1,11 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingStatus } from "@/components/ui/loading-status";
 
 export default function Loading() {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <p role="status" aria-live="polite" className="sr-only">
-        Cargando escultura...
-      </p>
+      <LoadingStatus message="Cargando escultura..." />
       <div
         aria-hidden="true"
         aria-busy="true"

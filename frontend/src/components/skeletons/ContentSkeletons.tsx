@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingStatus } from "@/components/ui/loading-status";
 
 export function SculptureCardSkeleton() {
   return (
@@ -78,9 +79,7 @@ export function ModelSkeleton() {
 export function PageSkeleton() {
   return (
     <div className="container mx-auto px-4 py-8">
-      <p role="status" aria-live="polite" className="sr-only">
-        Cargando contenido...
-      </p>
+      <LoadingStatus message="Cargando contenido..." />
       <div
         aria-hidden="true"
         aria-busy="true"
