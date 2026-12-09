@@ -21,7 +21,7 @@ Este documento especifica la arquitectura y hoja de ruta técnica para implement
 - **CI/CD y testing:** `.github/workflows/ci-cd.yml` ejecuta Semgrep, lint, typecheck, unitarios, integración con MySQL 8.4, build, E2E con Playwright, publicación en GHCR y despliegue en Azure. Hay 3 specs E2E y tests unitarios/de integración en backend.
 - **Contenerización:** `backend/Dockerfile` y `frontend/Dockerfile` tienen targets `dev` y `prod`. `compose.yaml` levanta el stack local completo con MySQL, migraciones y seeds; `docker-compose.ci.yml` queda para CI.
 - **Acoplamientos resueltos:** `GET /health` valida MySQL, CORS y TLS son configurables, `RUN_MIGRATIONS`/`RUN_SEEDS` se apagan en producción, y el frontend lee `API_URL` en runtime.
-- **Deuda restante:** despliegue Render vs Azure sin decisión final; el documento de despliegue debe actualizarse cuando se cierre.
+- **Despliegue:** Azure Container Apps con Azure Database for MySQL – Flexible Server; el pipeline publica en GHCR y despliega con OIDC.
 
 ---
 

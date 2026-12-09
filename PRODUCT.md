@@ -26,7 +26,7 @@ La votación presencial antifraude: cada obra física expone un QR con token fir
 - La conectividad móvil en el predio puede ser variable; la interfaz pública debe tolerar esperas y reconexiones.
 - La administración ocurre en escritorio, en un panel separado del sitio público.
 - El backend aplica migraciones y datos semilla al arrancar en desarrollo o con `RUN_MIGRATIONS`/`RUN_SEEDS`; en producción quedan apagados por defecto.
-- Despliegue público actual en Render; el pipeline CI/CD documentado apunta a GHCR y Azure Container Apps.
+- Despliegue en Azure Container Apps con Azure Database for MySQL; el pipeline CI/CD publica imágenes en GHCR y despliega con OIDC.
 
 ## Capabilities and Constraints
 
@@ -38,7 +38,7 @@ La votación presencial antifraude: cada obra física expone un QR con token fir
 - Panel administrativo con tablas, filtros, modales y estadísticas.
 - Stack: Next.js 14 (App Router, Server Actions), Tailwind CSS, shadcn/ui; FastAPI, SQLAlchemy, MySQL 8; Cloudinary para imágenes; JWT para sesión y QR.
 - Idioma de producto: español (es-AR). El código y los nombres técnicos están en inglés/español mixto.
-- Decisión abierta: destino de despliegue definitivo (Render operativo hoy vs. pipeline GHCR/Azure planificado).
+- Destino de despliegue definido: Azure Container Apps (frontend y backend) y Azure Database for MySQL – Flexible Server.
 
 ## Brand Commitments
 
