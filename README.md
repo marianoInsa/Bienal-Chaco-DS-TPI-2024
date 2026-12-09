@@ -1,87 +1,120 @@
-# Bienal Internacional de Escultura del Chaco - Sistema de Gestión Integral
+# Bienal del Chaco — Landing Page + Sistema de Votación Antifraude por QR
 
-Un sistema web moderno de arquitectura en tres capas diseñado para optimizar la gestión y enriquecer la experiencia de la **Bienal Internacional de Escultura del Chaco**. La plataforma centraliza la administración de eventos, perfiles de escultores y obras de arte, introduciendo un innovador sistema de votación segura mediante códigos QR dinámicos para el público.
-
-Despliegue oficial: [two024-10-tpi-1.onrender.com](https://two024-10-tpi-1.onrender.com)
+Sitio web para la **Bienal Internacional de Escultura del Chaco**: una landing pública con el archivo de ediciones, el catálogo de escultores y obras, un panel de administración y un sistema de votación presencial donde el QR de cada obra caduca y rota para que solo se pueda votar estando frente a la escultura.
 
 ---
 
-## 🚀 Características Principales
+## Capturas
 
-*   **Gestión Integral de Eventos y Catálogos:** Operaciones CRUD completas para la administración de las distintas ediciones de la Bienal, perfiles detallados de escultores (biografías, contacto) y registro de esculturas con control de fases de creación.
-*   **Sistema de Votación con QR Dinámico:** Mecanismo antifraude donde cada obra física expone una interfaz que genera un código QR cifrado con JWT. El token expira y se actualiza de forma automática cada 60 segundos, impidiendo votaciones remotas o malintencionadas.
-*   **Visualización 3D Interactiva:** Integración nativa de modelos tridimensionales para renderizar las esculturas directamente en el navegador.
-*   **Autenticación Segura:** Control de accesos y protección de votaciones mediante JSON Web Tokens (JWT) con algoritmos avanzados de encriptación y hashes robustos para contraseñas.
-*   **Optimización de Recursos en la Nube:** Almacenamiento e indexación eficiente de imágenes mediante una CDN externa para garantizar tiempos mínimos de respuesta y alta disponibilidad.
+|                              Landing Page                              |                                      Votación por QR                                       |
+| :--------------------------------------------------------------------: | :----------------------------------------------------------------------------------------: |
+| ![Hero de la landing con la nube de puntos](docs/screenshots/hero.png) | ![Modal de obra con QR dinámico y datos de la escultura](docs/screenshots/votacion-qr.png) |
 
 ---
 
-## 🛠️ Stack Tecnológico
+## Cómo funciona la votación
 
-El sistema se divide bajo un esquema desacoplado y moderno, utilizando herramientas de alto rendimiento industrial:
+1. El **operador QR** (`visualizadorQR`) abre la ficha de una obra y el frontend pide un token al backend.
+2. El backend firma un **JWT con `SECRET_KEY_QR`**, válido **60 segundos** y atado al `obra_id`.
+3. El frontend arma la URL `/Esculturas/{id}/{token}` y la muestra como QR. Cada **50 segundos** pide un token nuevo, así que el código impreso nunca queda viejo.
+4. El visitante escanea el QR **frente a la obra**. Si el token expiró o no corresponde a esa obra, la página lo rechaza.
+5. Para votar necesita sesión: si no la tiene, se lo redirige al login y vuelve a la misma obra.
+6. El voto viaja con el token QR y la sesión. El backend exige token vigente, obra correcta y **un solo voto por usuario y obra**.
+7. Al confirmar se recalculan los agregados de la obra y la pantalla agradece el voto.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor OP as Operador QR
+    actor V as Visitante
+    participant FE as Next.js
+    participant API as FastAPI
+    participant DB as MySQL
+
+    OP->>FE: Abre la ficha de la obra
+    FE->>API: GET /qr?obra_id (sesión visualizadorQR)
+    API->>API: Valida rol y existencia de la obra
+    API-->>FE: qr_token (JWT, TTL 60 s)
+    FE->>FE: Renderiza /Esculturas/{id}/{token}
+
+    loop Renovación cada 50 s
+        FE->>API: GET /qr?obra_id
+        API-->>FE: qr_token nuevo
+    end
+
+    V->>FE: Escanea el QR
+    FE->>API: GET /qr/verify?token&obra_id
+    alt Token vigente y de la obra
+        API-->>FE: expirado: false
+        FE->>API: GET /votos/{usuario}/{obra}
+        API-->>FE: voto previo o 404
+    else Token expirado, falso o de otra obra
+        API-->>FE: expirado: true / 401
+        FE-->>V: "El QR expiró"
+    end
+
+    V->>FE: Elige estrellas y confirma
+    alt Sin sesión
+        FE-->>V: Redirige a /login?next=...
+    else Con sesión
+        FE->>API: POST /votos (usuario, obra, estrellas, qr_token)
+        API->>API: Valida sesión, token, obra y voto único
+        alt Voto válido
+            API->>DB: INSERT voto + recálculo de agregados
+            DB-->>API: OK
+            API-->>FE: 200
+            FE-->>V: ¡Gracias por tu voto!
+        else Token vencido, ajeno o duplicado
+            API-->>FE: 401 / 403 / 409
+            FE-->>V: Escaneá el QR nuevamente
+        end
+    end
+```
+
+**Garantías del mecanismo**
+
+- Token firmado en el servidor con `SECRET_KEY_QR` (HS256); el cliente nunca conoce la clave.
+- Expiración de 60 segundos y renovación cada 50.
+- Verificación del `obra_id` del token contra la obra de la URL.
+- Un voto por usuario y obra; el backend responde `409` ante un duplicado.
+- Sin token QR válido no se registra el voto, aunque haya sesión.
+
+---
+
+## Arquitectura y despliegue
+
+Frontend y backend corren como contenedores separados en **Azure Container Apps** y comparten la red del entorno administrado. La persistencia vive en **Azure Database for MySQL – Flexible Server**; las imágenes se sirven desde **Cloudinary**. El pipeline publica imágenes en **GHCR** y despliega con OIDC desde GitHub Actions.
+
+![Diagrama de bloques de la arquitectura y el despliegue](docs/screenshots/arquitectura.png)
+
+---
+
+## Stack
 
 ### Frontend
-*   **Next.js:** Framework de React para el renderizado del lado del servidor (SSR) y optimización SEO.
-*   **Tailwind CSS & Shadcn UI:** Estilizado responsivo, modular y componentes de UI altamente pulidos.
-*   **Google Model Viewer:** Renderizado interactivo de elementos en formato 3D.
+
+- **Next.js 14** (App Router, Server Actions) y **React 18**.
+- **Tailwind CSS** + **shadcn/ui** para la interfaz.
+- **Google Model Viewer** para los modelos 3D en las fichas de obra.
+- **NextAuth** para la sesión.
 
 ### Backend
-*   **FastAPI:** Framework asíncrono en Python con alto rendimiento, tipado estricto y documentación interactiva automática.
-*   **SQLAlchemy:** ORM de abstracción de datos para desacoplar la lógica de negocio de las consultas físicas.
-*   **Seguridad:** `python-jose` (Manejo de JWT), `bcrypt` y `passlib` (Hash de credenciales).
 
-### Infraestructura y Base de Datos
-*   **MySQL:** Motor de base de datos relacional para consistencia analítica de datos.
-*   **Cloudinary:** CDN para optimización y hosting de contenido multimedia.
-*   **Aiven:** Hosting administrado y seguro para la capa de persistencia.
-*   **Render:** Plataforma Cloud PaaS para el despliegue del frontend y el backend.
+- **FastAPI** con validación por **Pydantic**.
+- **SQLAlchemy 2** sobre **MySQL 8.4**.
+- **python-jose** para JWT de sesión y de QR; **passlib** + **bcrypt** para contraseñas.
 
----
+### Datos, media y despliegue
 
-## 📐 Arquitectura de Software
-
-La aplicación implementa una **Arquitectura en 3 Capas** (Presentación, Lógica de Negocio y Persistencia), articulada a través de rigurosos patrones de diseño de software:
-
-```
-[ Cliente: Next.js ] <--- HTTP/JSON ---> [ API: FastAPI (Routes) ]
-│
-[ Controllers (Negocio) ]
-│
-[ Models / DTOs (Data) ]
-│
-[ BD: MySQL en Aiven ]
-```
-
-1.  **Modelo-Vista-Controlador (MVC):** Desacoplamiento estricto donde las `/routes` exponen los endpoints, los `/controllers` procesan las reglas de negocio y los `/models` gestionan las estructuras relacionales.
-2.  **Data Transfer Object (DTO):** Implementado mediante esquemas de validación de *Pydantic* en `/dtos`, garantizando contratos estricto de entrada/salida de datos y filtrando campos sensibles.
-3.  **Repository Pattern:** Aislamiento de la manipulación de base de datos dentro de los controladores para permitir un intercambio transparente de la capa de datos si fuera necesario.
-4.  **Singleton:** Gestión centralizada y de instancia única de la conexión al *engine* de la base de datos en `/config`, optimizando el pool de conexiones del servidor.
+- **Azure Database for MySQL – Flexible Server** para persistencia.
+- **Cloudinary** como CDN de imágenes.
+- **Azure Container Apps** para frontend y backend.
+- **GitHub Actions** + **GHCR** para CI/CD con autenticación OIDC.
+- **Log Analytics** para logs y métricas del entorno.
 
 ---
 
-## 🔒 Mecanismos Técnicos Clave
-
-### Algoritmo de Generación de QR Dinámico
-Para asegurar que los votantes se encuentren físicamente frente a la obra de arte, el sistema encapsula la lógica en el backend utilizando firmas criptográficas temporales:
-
-```python
-# Flujo conceptual de validación de tokens QR en FastAPI
-def create_qr_token(obra_id: int):
-    expiration = datetime.utcnow() + timedelta(minutes=1)
-    payload = {"obra_id": obra_id, "exp": expiration}
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
-
-def verify_qr_token(token: str):
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        return payload["obra_id"]
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="El código QR ha expirado.")
-```
-
----
-
-## 💻 Desarrollo local
+## Desarrollo local
 
 ### Requisitos
 

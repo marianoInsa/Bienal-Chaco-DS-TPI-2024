@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Arquitectura y despliegue · Bienal del Chaco</title>
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #0a0a0a;
+    --ink-soft: #737373;
+    --line: #d4d4d4;
+    --line-soft: #e5e5e5;
+    --action: #3b82f6;
+    --action-soft: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .diagram {
+    position: relative;
+    width: 1240px;
+    height: 680px;
+    background: var(--paper);
+  }
+  .zone {
+    position: absolute;
+    border-radius: 16px;
+    border: 1.5px dashed var(--line);
+    background: #fafafa;
+  }
+  .zone.azure {
+    border-color: var(--action);
+    background: var(--action-soft);
+  }
+  .zone-label {
+    position: absolute;
+    top: 12px;
+    left: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .zone.azure .zone-label { color: var(--action); }
+  .node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    text-align: center;
+    padding: 10px 14px;
+  }
+  .node strong {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .node span {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.25;
+  }
+  .node.app { border-color: #bfdbfe; }
+  .node.ci { border-color: #ddd6fe; }
+  .node.external { border-style: dashed; }
+  svg.edges {
+    position: absolute;
+    inset: 0;
+    width: 1240px;
+    height: 680px;
+    overflow: visible;
+  }
+  .edge {
+    fill: none;
+    stroke: #525252;
+    stroke-width: 1.8;
+  }
+  .edge.soft {
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+  .edge.deploy {
+    stroke: var(--action);
+    stroke-width: 1.8;
+    stroke-dasharray: 6 5;
+  }
+  .head { fill: #525252; }
+  .head.soft { fill: var(--ink-soft); }
+  .head.deploy { fill: var(--action); }
+</style>
+</head>
+<body>
+<div class="diagram" role="img" aria-label="Arquitectura y despliegue: clientes, Azure Container Apps, MySQL Flexible Server, Cloudinary, GitHub Actions y GHCR">
+
+  <div class="zone azure" style="left:300px; top:40px; width:640px; height:460px;">
+    <span class="zone-label">Azure</span>
+    <div class="node app" style="left:40px; top:120px; width:200px; height:96px;">
+      <strong>Next.js</strong><span>Frontend</span>
+    </div>
+    <div class="node app" style="left:400px; top:120px; width:200px; height:96px;">
+      <strong>FastAPI</strong><span>Backend</span>
+    </div>
+    <div class="node" style="left:40px; top:300px; width:200px; height:90px;">
+      <strong>Log Analytics</strong><span>Azure Monitor</span>
+    </div>
+    <div class="node" style="left:400px; top:300px; width:200px; height:90px;">
+      <strong>MySQL</strong><span>Flexible Server</span>
+    </div>
+  </div>
+
+  <div class="node" style="left:20px; top:120px; width:180px; height:84px;">
+    <strong>Visitante</strong><span>Celular</span>
+  </div>
+  <div class="node" style="left:20px; top:244px; width:180px; height:84px;">
+    <strong>Operador QR</strong><span>Tablet</span>
+  </div>
+
+  <div class="node external" style="left:1010px; top:160px; width:200px; height:96px;">
+    <strong>Cloudinary</strong><span>CDN</span>
+  </div>
+
+  <div class="zone" style="left:300px; top:540px; width:640px; height:120px;">
+    <span class="zone-label">CI/CD</span>
+    <div class="node ci" style="left:40px; top:25px; width:200px; height:70px;">
+      <strong>GitHub Actions</strong>
+    </div>
+    <div class="node ci" style="left:400px; top:25px; width:200px; height:70px;">
+      <strong>GHCR</strong><span>Container Registry</span>
+    </div>
+  </div>
+
+  <svg class="edges" viewBox="0 0 1240 680" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="head" />
+      </marker>
+      <marker id="arrow-soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="head soft" />
+      </marker>
+      <marker id="arrow-deploy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="head deploy" />
+      </marker>
+    </defs>
+
+    <path class="edge" marker-end="url(#arrow)" d="M200,162 H270 V208 H340" />
+    <path class="edge" marker-end="url(#arrow)" d="M200,286 H270 V230 H340" />
+    <path class="edge" marker-start="url(#arrow)" marker-end="url(#arrow)" d="M540,208 H700" />
+    <path class="edge" marker-end="url(#arrow)" d="M800,256 V340" />
+    <path class="edge" marker-end="url(#arrow)" d="M900,208 H1010" />
+    <path class="edge soft" marker-end="url(#arrow-soft)" d="M440,256 V300" />
+    <path class="edge soft" marker-end="url(#arrow-soft)" d="M700,300 H640 V385 H540" />
+    <path class="edge" marker-end="url(#arrow)" d="M540,600 H700" />
+    <path class="edge deploy" marker-end="url(#arrow-deploy)" d="M800,565 V500" />
+  </svg>
+
+</div>
+</body>
+</html>
